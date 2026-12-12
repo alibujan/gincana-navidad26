@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pista Navideña prueba2</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #143627;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      background: #1e4d38;
+      padding: 30px 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 360px;
+      width: 100%;
+      border: 2px solid #d4af37;
+    }
+    input {
+      font-size: 28px;
+      letter-spacing: 8px;
+      text-align: center;
+      width: 150px;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin: 16px 0;
+    }
+    button {
+      background-color: #c92a2a;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .oculto { display: none; }
+    .error { color: #ff8787; margin-top: 12px; font-size: 14px; }
+    .pista {
+      background: #fff9db;
+      color: #212529;
+      padding: 18px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div id="pantalla-bloqueo">
+      <h2>🎄 Prueba2 Bloqueada</h2>
+      <p>Introduce el código de 4 dígitos para leer la siguiente pista:</p>
+      <input type="tel" id="pin" maxlength="4" placeholder="••••" inputmode="numeric">
+      <button onclick="comprobar()">Desbloquear</button>
+      <p id="error" class="error oculto">Código incorrecto. ¡Inténtalo de nuevo!</p>
+    </div>
+
+    <div id="pantalla-pista" class="oculto">
+      <h2>🎁 ¡Código Correcto!</h2>
+      <div id="texto-pista" class="pista"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- CONFIGURA AQUÍ TU PRUEBA ---
+    const CODIGO_CORRECTO = "0000";
+    const MENSAJE_SECRETO = "¡Bien hecho! Vuestra siguiente pista está escondida debajo del árbol principal, junto a los regalos rojos.";
+    // --------------------------------
+
+    function comprobar() {
+      const introducido = document.getElementById("pin").value.trim();
+      if (introducido === CODIGO_CORRECTO) {
+        document.getElementById("pantalla-bloqueo").classList.add("oculto");
+        document.getElementById("texto-pista").innerText = MENSAJE_SECRETO;
+        document.getElementById("pantalla-pista").classList.remove("oculto");
+      } else {
+        document.getElementById("error").classList.remove("oculto");
+        document.getElementById("pin").value = "";
+      }
+    }
+  </script>
+
+</body>
+</html>
