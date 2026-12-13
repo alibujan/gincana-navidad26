@@ -149,9 +149,8 @@
         <h2>📸 Encuentra la figura</h2>
 
         <p>
-            Busca la figura correcta de Lladró,
-            hazle una fotografía y comprueba
-            si has acertado.
+            Busca la figura correcta de Lladró y hazle una foto.
+            Procura que se vea entera, centrada y con poco fondo.
         </p>
 
         <div id="estado">
@@ -228,6 +227,7 @@
     ];
 
     const SIMILITUD_MINIMA = 0.83;
+    const MEDIA_MINIMA_DOS_REFERENCIAS = 0.56;
 
     const MODO_DEBUG =
         new URLSearchParams(window.location.search)
@@ -279,6 +279,38 @@
         const resultado = embedder.embed(imagen);
 
         return resultado.embeddings[0].floatEmbedding;
+    }
+
+    function obtenerVistas(imagen) {
+        const ancho = imagen.naturalWidth;
+        const alto = imagen.naturalHeight;
+        const vistas = [obtenerVector(imagen)];
+
+        // Dos encuadres cuadrados para reducir el peso del fondo.
+        const lienzo = document.createElement("canvas");
+        lienzo.width = lienzo.height = 448;
+        const contexto = lienzo.getContext("2d");
+
+        for (const escala of [1, 0.72]) {
+            const lado = Math.min(ancho, alto) * escala;
+            contexto.drawImage(
+                imagen, (ancho - lado) / 2, (alto - lado) / 2, lado, lado,
+                0, 0, lienzo.width, lienzo.height
+            );
+            vistas.push(obtenerVector(lienzo));
+        }
+
+        return vistas;
+    }
+
+    function compararVistas(foto, referencia) {
+        let mejor = -1;
+        for (const a of foto) {
+            for (const b of referencia) {
+                mejor = Math.max(mejor, similitudCoseno(a, b));
+            }
+        }
+        return mejor;
     }
 
     // ========================================
@@ -354,9 +386,7 @@
 
                 const imagen = await cargarImagen(ruta);
 
-                const vector = obtenerVector(imagen);
-
-                vectoresReferencia.push(vector);
+                vectoresReferencia.push(obtenerVistas(imagen));
             }
 
             preparado = true;
@@ -460,22 +490,13 @@
 
         try {
 
-            const vectorUsuario =
-                obtenerVector(imagenUsuario);
-
-            const similitudes =
-                vectoresReferencia.map(vector =>
-                    similitudCoseno(
-                        vectorUsuario,
-                        vector
-                    )
-                );
-
-            const mejorSimilitud =
-                Math.max(...similitudes);
-
-            console.log("Similitudes:", similitudes);
-            console.log("Mejor:", mejorSimilitud);
+            const vistas = obtenerVistas(imagenUsuario);
+            // Cada foto de referencia cuenta una sola vez, aunque coincidan varios recortes.
+            const similitudes = vectoresReferencia.map(referencia =>
+                compararVistas(vistas, referencia)
+            );
+            const [mejor, segunda] = [...similitudes].sort((a, b) => b - a);
+            const media = (mejor + segunda) / 2;
 
             if (MODO_DEBUG) {
 
@@ -486,12 +507,11 @@
                         `Referencia ${i + 1}: ${valor.toFixed(4)}`
                     ).join("\n") +
 
-                    `\n\nMejor: ${mejorSimilitud.toFixed(4)}` +
-
-                    `\nUmbral: ${SIMILITUD_MINIMA}`;
+                    `\n\nMejor: ${mejor.toFixed(4)} (mín. ${SIMILITUD_MINIMA})` +
+                    `\nMedia de las dos mejores: ${media.toFixed(4)} (mín. ${MEDIA_MINIMA_DOS_REFERENCIAS})`;
             }
 
-            if (mejorSimilitud >= SIMILITUD_MINIMA) {
+            if (mejor >= SIMILITUD_MINIMA || media >= MEDIA_MINIMA_DOS_REFERENCIAS) {
 
                 resultado.className = "correcto";
 
@@ -509,8 +529,8 @@
                 resultado.className = "incorrecto";
 
                 resultado.textContent =
-                    "❌ Esa no parece ser la figura correcta. " +
-                    "¡Sigue buscando o prueba desde otro ángulo!";
+                    "❌ No he reconocido la figura. " +
+                    "Prueba de frente, a su altura y con la figura entera en el centro.";
             }
 
         } catch (error) {
