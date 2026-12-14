@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a3c">
+<title>Sonic · 100 anillos · Diego</title>
+<style>
+*{box-sizing:border-box}html{background:#101a3c}body{margin:0;color:#fff4c9;font:16px/1.45 'Courier New',monospace;background:repeating-linear-gradient(0deg,#101a3c 0 3px,#142044 3px 4px);min-height:100vh}main{max-width:760px;margin:auto;padding:16px}header{padding:12px 0 15px}header small{color:#8de9ff;font-weight:bold;letter-spacing:2px;font-size:12px}h1{font-size:clamp(34px,9vw,67px);line-height:.95;margin:14px 0 9px;color:#ffe344;font-weight:1000;font-style:italic;letter-spacing:-3px;text-shadow:3px 3px #d64928,6px 6px #050c27}header p{margin:14px 0 0;color:#d0def5;font-size:14px}.cabinet{border:3px solid #536baf;box-shadow:4px 4px #050c27;background:#080f2b;padding:12px}.hud{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin-bottom:9px}.stat{border:2px solid #344d8b;padding:7px 9px;min-width:0;background:#172a58}.stat small{display:block;color:#a6cfff;font-size:10px;font-weight:bold;letter-spacing:1px}.stat b{font-size:clamp(19px,5vw,27px);line-height:1.2;white-space:nowrap;display:block;color:#ffe344}.stat em{font-size:12px;color:#fff4c9;font-style:normal}.progress{height:12px;background:#1f315a;border:2px solid #536baf;margin-bottom:12px;padding:1px}.progress span{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffcf32 0 7px,#fff29a 7px 9px,#e58b14 9px 11px)}.stage{position:relative;overflow:hidden;border:3px solid #c0d8ff;background:#429df0;isolation:isolate}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#07123188;pointer-events:none;padding:6px}.panel{text-align:center;background:#101a3cf5;border:3px solid #ffe344;box-shadow:4px 4px #08112d;padding:9px 15px;max-width:94%;width:340px}.panel small{font-size:10px;letter-spacing:2px;color:#8de9ff;font-weight:bold}.panel h2{color:#ffe344;margin:4px 0;font-size:clamp(19px,5vw,32px);line-height:1.05;text-shadow:2px 2px #ad3b24}.panel p{font-size:clamp(11px,3vw,14px);margin:7px 0 0;color:#fff}.controls{display:flex;gap:8px;margin-top:12px}button{min-height:54px;border:2px solid #fff0a1;box-shadow:0 4px #996016;background:#ffcf32;color:#142044;font: bold 16px 'Courier New',monospace;padding:10px 12px;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:none}button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:3px}#accion{flex:1}#reiniciar,#sonido{background:#253e77;color:#fff;border-color:#7898e2;box-shadow:0 4px #080f2b;font-size:12px}button:disabled{opacity:.7;cursor:default}.help{font-size:12px;color:#c1d5f7;text-align:center;margin:15px 0 0}#pista{border:3px solid #ffe344;padding:18px;margin-top:18px;background:#172a58;overflow-wrap:anywhere}#pista small{color:#ffe344;font-weight:bold}#pista h2{margin:5px 0}#pista p{white-space:pre-wrap}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:440px){main{padding:10px}.cabinet{padding:8px}.stat{padding:6px 5px}.hud{gap:5px}.controls{gap:6px}button{padding:8px}.panel{padding:7px 10px}}
+</style>
+</head>
+<body><main>
+<header><small>GINCANA NAVIDAD · DIEGO</small><h1>SONIC<br>RING RUSH</h1><p>GREEN HILL ZONE — Consigue 100 anillos sin chocar. ¡Cada vez irás más rápido!</p></header>
+<section class="cabinet" aria-label="Juego de Sonic">
+<div class="hud"><div class="stat"><small>ANILLOS</small><b><span id="anillos">000</span><em id="metaHUD">/100</em></b></div><div class="stat"><small>VELOCIDAD</small><b id="velocidad">1.0x</b></div><div class="stat"><small>RÉCORD</small><b id="record">000</b></div></div>
+<div class="progress" id="progreso" role="progressbar" aria-label="Anillos recogidos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="barra"></span></div>
+<div class="stage"><canvas id="juego" width="320" height="180" tabindex="0" aria-label="Juego de Sonic. Toca o pulsa espacio para saltar."></canvas><div class="overlay" id="overlay"><div class="panel"><small id="etiqueta">RETO DE DIEGO</small><h2 id="titulo">¿READY?</h2><p id="mensaje">Salta los obstáculos y recoge 100 anillos. Toca para empezar.</p></div></div></div>
+<div class="controls"><button type="button" id="accion">START ▶</button><button type="button" id="reiniciar" hidden>RESET</button><button type="button" id="sonido" aria-pressed="false" aria-label="Activar sonido">SFX OFF</button></div>
+<p class="help">Móvil: toca el juego o SALTAR. PC: espacio o ↑.<br>Un choque reinicia los anillos. Cada obstáculo tiene entre 0 y 2 anillos. ¡Afina cada salto!</p><div id="aviso" class="sr" role="status" aria-live="polite"></div>
+</section>
+<section id="pista" hidden><small>★ PISTA DESBLOQUEADA ★</small><h2>¡Lo has conseguido, Diego!</h2><p id="textoPista"></p></section>
+</main>
+<script>
+'use strict';
+// ===== PERSONALIZACIÓN DE LA GINCANA =====
+const META = 100; // anillos que hay que recoger en una única partida
+const PISTA = 'Aquí va la siguiente pista de Diego.';
+const VELOCIDAD_INICIAL = 95;
+const ACELERACION = 4.5; // píxeles por segundo adicionales cada segundo
+const VELOCIDAD_MAXIMA = 320;
+// Tiempo aleatorio entre obstáculos (segundos). A mayor velocidad,
+// aumenta la distancia física necesaria para conservar tiempo de reacción.
+const INTERVALO_MIN_LENTO = 1.05;
+const INTERVALO_MAX_LENTO = 1.85;
+const INTERVALO_MIN_RAPIDO = 0.70;
+const INTERVALO_MAX_RAPIDO = 1.10;
+// =========================================
+const $=id=>document.getElementById(id),canvas=$('juego'),ctx=canvas.getContext('2d');
+const W=320,H=180,G=145,PX=54,GRAVITY=660,JUMP=245;
+ctx.imageSmoothingEnabled=false;
+let state='ready',elapsed=0,worldX=0,rings=0,best=0,y=0,vy=0,buffer=0,obstacles=[],coins=[],sparks=[],nextGroup=0,group=0,last=null,raf=0,sound=false,audio;
+try{best=Math.min(META,Math.max(0,Number(localStorage.getItem('gincana-diego-sonic-rings-record-v4'))||0));}catch(e){}
+$('metaHUD').textContent='/'+META;$('progreso').setAttribute('aria-valuemax',META);$('textoPista').textContent=PISTA;
+function speed(t=elapsed){return Math.min(VELOCIDAD_MAXIMA,VELOCIDAD_INICIAL+ACELERACION*t);}
+function hud(){ $('anillos').textContent=String(rings).padStart(3,'0');$('record').textContent=String(Math.max(best,rings)).padStart(3,'0');$('velocidad').textContent=(speed()/VELOCIDAD_INICIAL).toFixed(1)+'x';$('barra').style.width=100*rings/META+'%';$('progreso').setAttribute('aria-valuenow',rings);}
+function saveBest(){if(rings>best){best=rings;try{localStorage.setItem('gincana-diego-sonic-rings-record-v4',String(best));}catch(e){}}}
+function tone(freq,duration=.08,end=freq){if(!sound||!audio)return;try{const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;osc.type='square';osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);gain.gain.setValueAtTime(.035,t);gain.gain.exponentialRampToValueAtTime(.001,t+duration);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+duration);}catch(e){}}
+function showOverlay(tag,title,msg){$('etiqueta').textContent=tag;$('titulo').textContent=title;$('mensaje').textContent=msg;$('overlay').hidden=false;}
+function start(){if(state==='won')return;saveBest();cancelAnimationFrame(raf);raf=0;elapsed=worldX=rings=y=vy=buffer=group=0;obstacles=[];coins=[];sparks=[];nextGroup=.25;last=null;state='running';$('overlay').hidden=true;$('accion').textContent='↑ SALTAR';$('reiniciar').hidden=false;$('aviso').textContent='¡A correr!';hud();draw();animate();}
+function jump(){if(y<=.001){y=.001;vy=JUMP;buffer=0;tone(240,.12,620);}else buffer=.10;}
+function action(){if(state==='ready'||state==='lost')start();else if(state==='running')jump();else if(state==='paused'){state='running';last=null;$('overlay').hidden=true;$('accion').textContent='↑ SALTAR';animate();}}
+function finish(won){state=won?'won':'lost';saveBest();hud();buffer=0;if(won){tone(660,.25,1320);showOverlay('RETO SUPERADO','¡100 ANILLOS!','¡Reto superado! Tu pista está debajo.');$('titulo').textContent='¡'+META+' ANILLOS!';$('accion').textContent='✓ RETO SUPERADO';$('accion').disabled=true;$('reiniciar').hidden=true;$('pista').hidden=false;$('aviso').textContent='Pista desbloqueada.';setTimeout(()=>$('pista').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}),100);}else{tone(180,.2,65);showOverlay('GAME OVER','¡CASI, DIEGO!','Anillos: '+rings+'/'+META+'. ¡Vuelve a intentarlo!');$('accion').textContent='↻ REINTENTAR';$('reiniciar').hidden=true;$('aviso').textContent='Has chocado. Puedes volver a intentarlo.';}}
+function pause(){if(state!=='running')return;state='paused';cancelAnimationFrame(raf);raf=0;last=null;showOverlay('PAUSE','EN PAUSA','Toca para continuar.');$('accion').textContent='CONTINUAR';draw();}
+function intervaloObstaculos(v){
+ const progreso=Math.max(0,Math.min(1,(v-VELOCIDAD_INICIAL)/Math.max(1,VELOCIDAD_MAXIMA-VELOCIDAD_INICIAL)));
+ // El salto dura unos 0,74 s. A máxima velocidad puede haber solo 0,70 s entre generaciones.
+ const minimo=INTERVALO_MIN_LENTO+(INTERVALO_MIN_RAPIDO-INTERVALO_MIN_LENTO)*progreso;
+ const maximo=INTERVALO_MAX_LENTO+(INTERVALO_MAX_RAPIDO-INTERVALO_MAX_LENTO)*progreso;
+ return minimo+Math.random()*(maximo-minimo);
+}
+function spawn(){
+ const v=speed(),x=W+v*.45+10;
+ const kind=Math.random()<.48?'robot':'spikes',w=kind==='robot'?20:18+(elapsed>16?4:0),h=kind==='robot'?22:17;
+ obstacles.push({x:x-w/2,w,h,kind});
+ // 0 anillos: 25 %, 1 anillo: 50 %, 2 anillos: 25 %.
+ // Se mantienen juntos y elevados para exigir precisión en el salto.
+ const azar=Math.random();
+ const cantidad=azar<.25?0:azar<.75?1:2;
+ const separacion=14;
+ const alturas=cantidad===1?[64]:cantidad===2?[62,62]:[];
+ for(let i=0;i<cantidad;i++)coins.push({x:x+(i-(cantidad-1)/2)*separacion,y:G-alturas[i]});
+ nextGroup=elapsed+intervaloObstaculos(v);
+}
+function overlaps(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function update(dt){elapsed+=dt;const v=speed();worldX+=v*dt;if(elapsed>=nextGroup)spawn();if(y>0||vy>0){y+=vy*dt;vy-=GRAVITY*dt;if(y<=0){y=vy=0;if(buffer>0)jump();}}buffer=Math.max(0,buffer-dt);
+ for(const o of obstacles)o.x-=v*dt;for(const c of coins)c.x-=v*dt;for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;}sparks=sparks.filter(s=>s.life>0);obstacles=obstacles.filter(o=>o.x+o.w>-5);coins=coins.filter(c=>c.x>-8&&!c.taken);
+ const body={x:PX-8,y:G-y-25,w:16,h:23};for(const o of obstacles){if(overlaps(body,{x:o.x+2,y:G-o.h+3,w:o.w-4,h:o.h-3})){finish(false);return;}}
+ for(const c of coins){if(y>3&&Math.hypot(c.x-PX,c.y-(G-y-13))<7){c.taken=true;rings=Math.min(META,rings+1);tone(880,.065,1450);for(let i=0;i<5;i++)sparks.push({x:c.x,y:c.y,vx:Math.cos(i*1.26)*32,vy:Math.sin(i*1.26)*32,life:.27});if(rings>=META){finish(true);return;}}}hud();
+}
+function animate(){if(!raf)raf=requestAnimationFrame(frame);}
+function frame(t){raf=0;if(state!=='running')return;let dt=last===null?0:Math.min(.075,(t-last)/1000);last=t;while(dt>0&&state==='running'){const step=Math.min(dt,1/120);update(step);dt-=step;}draw();if(state==='running')animate();}
+// ===== PIXEL ART: gráficos dibujados a resolución nativa 320 × 180 =====
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));ctx.closePath();ctx.fill();}
+function repeat(step,offset,fn){for(let x=-Math.floor(offset%step)-step;x<W+step;x+=step)fn(x);}
+function cloud(x,y){rect(x,y+7,49,6,'#a8defa');rect(x+3,y+3,42,8,'#fff');rect(x+10,y,12,8,'#fff');rect(x+21,y-5,16,13,'#fff');rect(x+34,y,8,9,'#fff');}
+function hill(x,base,height,w,c){for(let i=0;i<height;i+=3){const ratio=Math.sqrt(1-(1-i/height)**2),ww=Math.round(w*ratio);rect(x-ww/2,base-height+i,ww,3,c);}}
+function palm(x,b){rect(x-3,b-46,7,46,'#653526');rect(x-1,b-46,3,46,'#d68a3a');for(let i=0;i<7;i++)rect(x-3,b-6-i*6,7,2,'#9b4b28');const z=b-47;poly([[x,z],[x-8,z-13],[x-23,z-15],[x-32,z-5],[x-17,z-7],[x-11,z+1]],'#175b40');poly([[x,z],[x+10,z-16],[x+26,z-14],[x+32,z-3],[x+18,z-7],[x+11,z+2]],'#175b40');poly([[x,z-1],[x-6,z-22],[x+2,z-30],[x+10,z-17],[x+7,z]],'#197d43');poly([[x,z-4],[x-12,z-10],[x-26,z-10],[x-32,z-5],[x-21,z-15],[x-9,z-15]],'#6bd63a');poly([[x,z-3],[x+10,z-13],[x+24,z-12],[x+31,z-3],[x+25,z-15],[x+12,z-18]],'#6bd63a');rect(x-4,z-4,9,7,'#e28c31');}
+function flower(x,b){rect(x,b-13,2,13,'#145e37');rect(x-5,b-8,6,3,'#39bf3b');rect(x+1,b-10,6,3,'#39bf3b');rect(x-5,b-18,12,8,'#f9b72a');rect(x-2,b-21,6,14,'#f9b72a');rect(x-2,b-17,6,6,'#a54b25');rect(x-1,b-16,3,3,'#ffe66a');}
+function background(){rect(0,0,W,H,'#459df4');rect(0,40,W,32,'#59b8ff');rect(0,72,W,40,'#78d2ff');rect(0,112,W,33,'#b1e6ff');repeat(135,worldX*.08,x=>cloud(x+15,29));repeat(112,worldX*.18,x=>{hill(x+25,139,71,109,'#4baab0');hill(x+22,139,57,79,'#75d0b1');});repeat(139,worldX*.32,x=>{hill(x+30,144,45,90,'#278d70');hill(x+30,144,36,68,'#41bb78');});rect(0,126,W,19,'#37a9d8');rect(0,130,W,3,'#a2edfa');repeat(55,worldX*.4,x=>{rect(x,137,19,2,'#82e0f6');rect(x+23,142,13,1,'#c4f6ff');});repeat(167,worldX*.65,x=>palm(x+78,G-1));repeat(105,worldX*.87,x=>flower(x+33,G));rect(0,G,W,H-G,'#a04c23');const tile=12,off=Math.floor(worldX%(tile*2));for(let r=0;r<4;r++)for(let c=-2;c<W/tile+3;c++){rect(c*tile-off,G+6+r*tile,tile,tile,(r+c)%2?'#b96129':'#e79b49');rect(c*tile-off,G+6+r*tile,tile,1,(r+c)%2?'#a75126':'#f1ae56');}rect(0,G-3,W,7,'#218f39');rect(0,G-4,W,3,'#a5e849');repeat(8,worldX,x=>{rect(x,G+3,4,5,'#218f39');rect(x+1,G+7,2,3,'#18692f');});}
+function drawRing(c){const x=Math.round(c.x),z=Math.round(c.y),w=[11,9,5,3,5,9][Math.floor(elapsed*13+c.x*.03)%6],l=x-Math.floor(w/2),r=l+w-1;rect(l+2,z-7,Math.max(1,w-4),2,'#fff4a0');rect(l+1,z-5,Math.max(1,w-2),2,'#ffdc38');rect(l,z-3,Math.min(2,w),7,'#ffec56');rect(r-1,z-3,2,7,'#d9870b');rect(l+1,z+4,Math.max(1,w-2),2,'#ffb51c');rect(l+2,z+6,Math.max(1,w-4),1,'#9c5e0d');if(w<=5)rect(x,z-5,1,10,'#ffe33a');}
+function obstacle(o){const x=Math.round(o.x),b=G;if(o.kind==='spikes'){rect(x,b-4,o.w,4,'#29375c');for(let i=0;i<2;i++){let l=x+i*o.w/2;poly([[l,b-4],[l+o.w/4,b-o.h],[l+o.w/2,b-4]],'#eff7ff');poly([[l+o.w/4,b-o.h],[l+o.w/2,b-4],[l+o.w/4,b-4]],'#8ba4c3');}}else{rect(x+2,b-7,7,7,'#18213b');rect(x+12,b-7,7,7,'#18213b');rect(x+4,b-5,3,3,'#8ba4c3');rect(x+14,b-5,3,3,'#8ba4c3');rect(x+2,b-19,16,13,'#9f2434');rect(x+5,b-22,10,3,'#f04c43');rect(x,b-16,20,7,'#e5413e');rect(x+10,b-17,9,5,'#24365c');rect(x+14,b-16,3,2,'#fff475');rect(x+3,b-22,2,4,'#c7def2');}}
+const C={D:'#102b70',B:'#154bc6',L:'#328cf4',S:'#f4bd78',K:'#a96438',W:'#fff5df',R:'#e82e35',Q:'#981f32',N:'#17213d'};
+function sonic(){const x=PX,b=Math.round(G-y),a=state==='running'?Math.floor(elapsed*13*speed()/VELOCIDAD_INICIAL)%4:0;rect(x-9,G-1,18,2,'#176c38');if(y>3){const cy=b-13;poly([[x-8,cy-12],[x+7,cy-12],[x+12,cy-6],[x+12,cy+7],[x+6,cy+12],[x-8,cy+12],[x-13,cy+6],[x-13,cy-6]],C.D);poly([[x-6,cy-10],[x+6,cy-10],[x+10,cy-5],[x+10,cy+5],[x+5,cy+10],[x-6,cy+10],[x-10,cy+5],[x-10,cy-5]],C.B);const k=Math.floor(elapsed*20)%4;ctx.save();ctx.translate(x,cy);ctx.rotate(k*Math.PI/2);rect(-7,-8,12,3,C.L);rect(-10,-5,4,7,C.L);rect(2,5,7,4,C.R);rect(3,5,4,2,C.W);rect(-6,4,3,4,C.S);ctx.restore();return;}
+ // piernas y zapatillas en cuatro fotogramas de carrera
+ const legs=[[-10,7],[-5,4],[8,-9],[3,-5]][a];for(let i=0;i<2;i++){const dx=legs[i];poly([[x-3+i*5,b-12],[x+dx,b-8],[x+dx+3,b-4],[x+dx-1,b-3],[x-4+i*5,b-9]],i?C.B:C.D);rect(x+dx-3,b-5,12,4,i?C.R:C.Q);rect(x+dx+1,b-5,3,4,C.W);rect(x+dx-3,b-1,12,1,C.W);}
+ // cuerpo, púas y guantes
+ poly([[x+2,b-22],[x-9,b-21],[x-16,b-16],[x-8,b-15],[x-14,b-11],[x-4,b-12],[x+7,b-9],[x+10,b-16]],C.D);rect(x-6,b-21,13,10,C.B);rect(x+1,b-19,6,7,C.S);const arm=legs[0]>0?-7:6;rect(x+arm,b-17,5,3,C.S);rect(x+arm-1,b-18,5,5,C.W);
+ // cabeza pixelada, oreja, ojo y hocico
+ poly([[x-2,b-34],[x-10,b-33],[x-19,b-28],[x-12,b-26],[x-19,b-22],[x-9,b-22],[x-15,b-17],[x-3,b-18],[x+8,b-18],[x+13,b-23],[x+13,b-30],[x+7,b-34]],C.D);poly([[x-1,b-33],[x-10,b-32],[x-16,b-28],[x-9,b-26],[x-15,b-23],[x-6,b-23],[x-11,b-19],[x+7,b-19],[x+11,b-24],[x+11,b-30],[x+6,b-33]],C.B);poly([[x-5,b-32],[x-5,b-38],[x+1,b-33]],C.D);rect(x-4,b-35,2,3,C.S);rect(x-6,b-31,10,2,C.L);rect(x+3,b-31,5,11,C.W);rect(x+8,b-30,4,9,C.W);rect(x+8,b-28,3,6,C.N);rect(x+10,b-27,1,2,C.W);rect(x+1,b-23,13,5,C.S);rect(x+3,b-18,9,2,C.K);rect(x+12,b-25,4,3,C.N);rect(x+8,b-20,4,1,C.N);}
+function draw(){background();for(const c of coins)if(!c.taken)drawRing(c);for(const o of obstacles)obstacle(o);sonic();for(const s of sparks){rect(s.x,s.y,2,2,'#fff8b6');}if(state==='running'&&speed()>180){repeat(61,worldX*1.8,x=>{rect(x,18+(Math.abs(x)%4)*5,10,1,'#c2efff');});}}
+$('accion').addEventListener('click',action);$('reiniciar').addEventListener('click',start);$('sonido').addEventListener('click',()=>{sound=!sound;if(sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});}catch(e){sound=false;}}$('sonido').textContent=sound?'SFX ON':'SFX OFF';$('sonido').setAttribute('aria-pressed',String(sound));$('sonido').setAttribute('aria-label',sound?'Desactivar sonido':'Activar sonido');if(sound)tone(660,.08,880);});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();action();});document.addEventListener('keydown',e=>{if(e.code!=='Space'&&e.code!=='ArrowUp')return;if(e.target instanceof HTMLButtonElement&&e.target!==$('accion')&&e.code==='Space')return;e.preventDefault();if(!e.repeat)action();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('blur',pause);hud();draw();
+</script></body></html>
