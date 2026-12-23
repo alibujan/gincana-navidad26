@@ -19,106 +19,40 @@
     }
     .card {
       background: #1e4d38;
-      padding: 30px 24px;
+      padding: 32px 24px;
       border-radius: 16px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.3);
       max-width: 360px;
       width: 100%;
       border: 2px solid #d4af37;
     }
-    .poema {
-      line-height: 1.6;
-      font-style: italic;
-      color: #fff9db;
-      margin: 16px 0;
-      font-size: 16px;
+    h2 {
+      margin-top: 0;
+      color: #fff;
     }
-    input {
-      font-size: 28px;
-      letter-spacing: 8px;
-      text-align: center;
-      width: 150px;
-      padding: 10px;
-      border-radius: 8px;
-      border: none;
-      margin: 16px 0;
-    }
-    button {
-      background-color: #c92a2a;
-      color: white;
-      border: none;
-      padding: 12px 24px;
-      font-size: 16px;
-      font-weight: bold;
-      border-radius: 8px;
-      cursor: pointer;
-      width: 100%;
-    }
-    .oculto { display: none; }
-    .error { color: #ff8787; margin-top: 12px; font-size: 14px; }
     .pista {
       background: #fff9db;
-      padding: 12px;
+      color: #212529;
+      padding: 20px 18px;
       border-radius: 10px;
       margin-top: 16px;
-    }
-    .pista img {
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      display: block;
+      font-size: 17px;
+      line-height: 1.6;
+      font-style: italic;
     }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <div id="pantalla-bloqueo">
-      <h2>🎄 Prueba Bloqueada</h2>
-      <p class="poema">
-        Un secreto de cuatro cifras guarda tu siguiente paso,<br>
-        pero solo el 25 descansa en tu regazo.<br>
-        Para hallar los otros dos y abrir esta frontera,<br>
-        únete a tu media naranja… ¡ella te espera!
-      </p>
-      <input type="tel" id="pin" maxlength="4" placeholder="••••" inputmode="numeric">
-      <button onclick="comprobar()">Desbloquear</button>
-      <p id="error" class="error oculto">Código incorrecto. ¡Inténtalo de nuevo!</p>
-    </div>
-
-    <div id="pantalla-pista" class="oculto">
-      <h2>🎁 ¡Código Correcto!</h2>
-      <div class="pista">
-        <img id="foto-pista" src="" alt="Pista desbloqueada">
-      </div>
+    <h2>🎄 Siguiente Pista</h2>
+    <div class="pista">
+      Fui hecho para guardar papel y lectura,<br>
+      pero hoy solo sostengo pura blandura.<br>
+      Dos guardianes de Navidad me vigilan sin hablar,<br>
+      busca entre mis telas lo que vas a estrenar.
     </div>
   </div>
-
-  <script>
-    // --- CONFIGURA AQUÍ TU PRUEBA ---
-    const CODIGO_CORRECTO = "2512"; // Cambia por tus 4 dígitos
-    const IMAGEN_SECRETA = "pista5.jpeg"; // Nombre exacto de tu imagen en GitHub
-    // --------------------------------
-
-    function comprobar() {
-      const introducido = document.getElementById("pin").value.trim();
-      if (introducido === CODIGO_CORRECTO) {
-        document.getElementById("pantalla-bloqueo").classList.add("oculto");
-        document.getElementById("foto-pista").src = IMAGEN_SECRETA;
-        document.getElementById("pantalla-pista").classList.remove("oculto");
-      } else {
-        document.getElementById("error").classList.remove("oculto");
-        document.getElementById("pin").value = "";
-      }
-    }
-
-    // Permite desbloquear pulsando Enter/Intro
-    document.getElementById("pin").addEventListener("keypress", function(e) {
-      if (e.key === "Enter") {
-        comprobar();
-      }
-    });
-  </script>
 
 </body>
 </html>
