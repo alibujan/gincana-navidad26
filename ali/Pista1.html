@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>El misterio de Lladró de Ali</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f3f2eb;
+            color: #193d32;
+        }
+
+        main {
+            max-width: 550px;
+            margin: auto;
+        }
+
+        header {
+            background: #193d32;
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: 32px;
+            margin: 12px 0;
+        }
+
+        p {
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+
+        button, .upload-button {
+            display: block;
+            width: 100%;
+            padding: 17px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #193d32;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #preview {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        #estado {
+            text-align: center;
+            font-weight: bold;
+            padding: 12px;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 19px;
+            line-height: 1.5;
+        }
+
+        .correcto {
+            background: #dcefe1;
+            color: #176332;
+        }
+
+        .incorrecto {
+            background: #fce4e4;
+            color: #a42b2b;
+        }
+
+        #pista {
+            background: #193d32;
+            color: white;
+            text-align: center;
+        }
+
+        #debug {
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <header>
+        🎄 GINCANA DE NAVIDAD
+
+        <h1>El misterio de Lladró de Ali</h1>
+
+        <p>
+            En esta casa hay una figura de porcelana
+            que esconde un secreto.
+            ¿Serás capaz de encontrarla?
+        </p>
+    </header>
+
+    <section class="card">
+
+        <h2>📸 Encuentra la figura</h2>
+
+        <p>
+            Busca la figura correcta de Lladró y hazle una foto.
+            Procura que se vea entera, centrada y con poco fondo.
+        </p>
+
+        <div id="estado">
+            ⏳ Preparando el reconocimiento...
+        </div>
+
+        <label class="upload-button" for="camara">
+            📷 Hacer una fotografía
+        </label>
+
+        <input
+            type="file"
+            id="camara"
+            accept="image/*"
+            capture="environment"
+        >
+
+        <label class="upload-button" for="galeria">
+            🖼️ Elegir una fotografía
+        </label>
+
+        <input
+            type="file"
+            id="galeria"
+            accept="image/*"
+        >
+
+        <img id="preview" alt="Fotografía seleccionada" hidden>
+
+        <button id="comprobar" disabled>
+            🔍 Comprobar figura
+        </button>
+
+        <div id="resultado" role="status" hidden></div>
+
+        <div id="debug" hidden></div>
+
+    </section>
+
+    <section class="card" id="pista" hidden>
+
+        <h1>🎉 ¡Enhorabuena!</h1>
+
+        <p>
+            Has encontrado la figura correcta.
+        </p>
+
+        <h2>Tu siguiente pista:</h2>
+
+        <p>
+            De la uva nací y con nata me vistí.
+            Tradicion gallega llevo para la sobremesa con anhelo.
+        </p>
+
+    </section>
+
+</main>
+
+<script type="module">
+
+    import {
+        ImageEmbedder,
+        FilesetResolver
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs";
+
+    // ========================================
+    // CONFIGURACIÓN
+    // ========================================
+
+    const REFERENCIAS = [
+        "./fotoslladroAli/fotolladrosinluz1.jpeg",
+        "./fotoslladroAli/fotolladrosinluz2.jpeg",
+        "./fotoslladroAli/fotolladrosinluz3.jpeg",
+        "./fotoslladroAli/fotolladroconluz1.jpeg",
+        "./fotoslladroAli/fotolladroconluz2.jpeg",
+        "./fotoslladroAli/fotolladroconluz3.jpeg"
+    ];
+
+    const SIMILITUD_MINIMA = 0.83;
+    const MEDIA_MINIMA_DOS_REFERENCIAS = 0.56;
+
+    const MODO_DEBUG =
+        new URLSearchParams(window.location.search)
+            .get("ajustar") === "1";
+
+    // ========================================
+    // VARIABLES
+    // ========================================
+
+    let embedder = null;
+    let vectoresReferencia = [];
+    let imagenUsuario = null;
+    let urlUsuario = null;
+    let preparado = false;
+
+    const estado = document.getElementById("estado");
+    const preview = document.getElementById("preview");
+    const comprobar = document.getElementById("comprobar");
+    const resultado = document.getElementById("resultado");
+    const pista = document.getElementById("pista");
+    const debug = document.getElementById("debug");
+
+    // ========================================
+    // CARGAR IMAGEN
+    // ========================================
+
+    function cargarImagen(url) {
+
+        return new Promise((resolve, reject) => {
+
+            const imagen = new Image();
+
+            imagen.onload = () => resolve(imagen);
+
+            imagen.onerror = () => reject(
+                new Error("No se pudo cargar: " + url)
+            );
+
+            imagen.src = url;
+        });
+    }
+
+    // ========================================
+    // EXTRAER CARACTERÍSTICAS
+    // ========================================
+
+    function obtenerVector(imagen) {
+
+        const resultado = embedder.embed(imagen);
+
+        return resultado.embeddings[0].floatEmbedding;
+    }
+
+    function obtenerVistas(imagen) {
+        const ancho = imagen.naturalWidth;
+        const alto = imagen.naturalHeight;
+        const vistas = [obtenerVector(imagen)];
+
+        // Dos encuadres cuadrados para reducir el peso del fondo.
+        const lienzo = document.createElement("canvas");
+        lienzo.width = lienzo.height = 448;
+        const contexto = lienzo.getContext("2d");
+
+        for (const escala of [1, 0.72]) {
+            const lado = Math.min(ancho, alto) * escala;
+            contexto.drawImage(
+                imagen, (ancho - lado) / 2, (alto - lado) / 2, lado, lado,
+                0, 0, lienzo.width, lienzo.height
+            );
+            vistas.push(obtenerVector(lienzo));
+        }
+
+        return vistas;
+    }
+
+    function compararVistas(foto, referencia) {
+        let mejor = -1;
+        for (const a of foto) {
+            for (const b of referencia) {
+                mejor = Math.max(mejor, similitudCoseno(a, b));
+            }
+        }
+        return mejor;
+    }
+
+    // ========================================
+    // SIMILITUD DEL COSENO
+    // ========================================
+
+    function similitudCoseno(a, b) {
+
+        if (a.length !== b.length) {
+            throw new Error("Vectores incompatibles");
+        }
+
+        let producto = 0;
+        let normaA = 0;
+        let normaB = 0;
+
+        for (let i = 0; i < a.length; i++) {
+
+            producto += a[i] * b[i];
+
+            normaA += a[i] * a[i];
+
+            normaB += b[i] * b[i];
+        }
+
+        const denominador =
+            Math.sqrt(normaA) * Math.sqrt(normaB);
+
+        return denominador > 0
+            ? producto / denominador
+            : 0;
+    }
+
+    // ========================================
+    // INICIALIZAR INTELIGENCIA ARTIFICIAL
+    // ========================================
+
+    async function inicializar() {
+
+        try {
+
+            estado.textContent =
+                "⏳ Cargando modelo de reconocimiento...";
+
+            const vision =
+                await FilesetResolver.forVisionTasks(
+                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
+                );
+
+            embedder =
+                await ImageEmbedder.createFromOptions(
+                    vision,
+                    {
+                        baseOptions: {
+                            modelAssetPath:
+                                "https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite",
+
+                            delegate: "CPU"
+                        },
+
+                        runningMode: "IMAGE",
+
+                        l2Normalize: true,
+
+                        quantize: false
+                    }
+                );
+
+            estado.textContent =
+                "⏳ Analizando imágenes de referencia...";
+
+            for (const ruta of REFERENCIAS) {
+
+                const imagen = await cargarImagen(ruta);
+
+                vectoresReferencia.push(obtenerVistas(imagen));
+            }
+
+            preparado = true;
+
+            estado.textContent =
+                "🟢 Preparado para reconocer la figura";
+
+            comprobar.disabled = !imagenUsuario;
+
+        } catch (error) {
+
+            console.error(error);
+
+            estado.textContent =
+                "❌ Error al cargar el reconocimiento. " +
+                "Comprueba la conexión y las imágenes.";
+
+            debug.hidden = false;
+            debug.textContent = error.message;
+        }
+    }
+
+    // ========================================
+    // SELECCIONAR FOTOGRAFÍA
+    // ========================================
+
+    async function seleccionarFoto(evento) {
+
+        const archivo = evento.target.files[0];
+
+        if (!archivo) return;
+
+        comprobar.disabled = true;
+
+        imagenUsuario = null;
+
+        resultado.hidden = true;
+        pista.hidden = true;
+        debug.hidden = true;
+        preview.hidden = true;
+
+        if (urlUsuario) {
+            URL.revokeObjectURL(urlUsuario);
+        }
+
+        urlUsuario = URL.createObjectURL(archivo);
+
+        try {
+
+            imagenUsuario = await cargarImagen(urlUsuario);
+
+            preview.src = urlUsuario;
+
+            preview.hidden = false;
+
+            comprobar.disabled = !preparado;
+
+        } catch (error) {
+
+            resultado.hidden = false;
+            resultado.className = "incorrecto";
+
+            resultado.textContent =
+                "No se pudo abrir la fotografía. " +
+                "Prueba con otra imagen.";
+        }
+
+        evento.target.value = "";
+    }
+
+    document.getElementById("camara")
+        .addEventListener("change", seleccionarFoto);
+
+    document.getElementById("galeria")
+        .addEventListener("change", seleccionarFoto);
+
+    // ========================================
+    // RECONOCER FIGURA
+    // ========================================
+
+    comprobar.addEventListener("click", async () => {
+
+        if (!preparado || !imagenUsuario) return;
+
+        comprobar.disabled = true;
+
+        resultado.hidden = false;
+        resultado.className = "";
+
+        resultado.textContent =
+            "🧠 Analizando fotografía...";
+
+        pista.hidden = true;
+
+        // Permitir que se actualice la interfaz
+        // antes de ejecutar el modelo.
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 50)
+        );
+
+        try {
+
+            const vistas = obtenerVistas(imagenUsuario);
+            // Cada foto de referencia cuenta una sola vez, aunque coincidan varios recortes.
+            const similitudes = vectoresReferencia.map(referencia =>
+                compararVistas(vistas, referencia)
+            );
+            const [mejor, segunda] = [...similitudes].sort((a, b) => b - a);
+            const media = (mejor + segunda) / 2;
+
+            if (MODO_DEBUG) {
+
+                debug.hidden = false;
+
+                debug.textContent =
+                    similitudes.map((valor, i) =>
+                        `Referencia ${i + 1}: ${valor.toFixed(4)}`
+                    ).join("\n") +
+
+                    `\n\nMejor: ${mejor.toFixed(4)} (mín. ${SIMILITUD_MINIMA})` +
+                    `\nMedia de las dos mejores: ${media.toFixed(4)} (mín. ${MEDIA_MINIMA_DOS_REFERENCIAS})`;
+            }
+
+            if (mejor >= SIMILITUD_MINIMA || media >= MEDIA_MINIMA_DOS_REFERENCIAS) {
+
+                resultado.className = "correcto";
+
+                resultado.textContent =
+                    "🎉 ¡Has encontrado la figura correcta!";
+
+                pista.hidden = false;
+
+                pista.scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            } else {
+
+                resultado.className = "incorrecto";
+
+                resultado.textContent =
+                    "❌ No he reconocido la figura. " +
+                    "Prueba de frente, a su altura y con la figura entera en el centro.";
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            resultado.className = "incorrecto";
+
+            resultado.textContent =
+                "Error al analizar la imagen. Inténtalo otra vez.";
+
+        } finally {
+
+            comprobar.disabled = false;
+        }
+    });
+
+    inicializar();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#143627">
+  <title>El reto de Navidad</title>
+  <style>
+    :root {
+      --verde: #143627;
+      --verde-claro: #1e4d38;
+      --dorado: #d4af37;
+      --crema: #fff9db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--verde);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      background: var(--verde-claro);
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px #0005;
+      max-width: 430px;
+      width: 100%;
+      border: 2px solid var(--dorado);
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .subtitulo { color: var(--crema); margin: 0 0 16px; font-size: 14px; }
+    .pantalla {
+      width: min(100%, 340px);
+      aspect-ratio: 3 / 4;
+      background: #000;
+      border: 2px solid var(--dorado);
+      border-radius: 12px;
+      margin: 0 auto 16px;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+    }
+    .contador { font-size: 14px; color: var(--crema); margin: 0 0 14px; }
+    .preguntas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pregunta {
+      min-height: 56px;
+      border: 1px solid var(--dorado);
+      border-radius: 9px;
+      background: var(--crema);
+      color: var(--verde);
+      padding: 10px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pregunta:last-child { grid-column: 1 / -1; }
+    .pregunta:disabled { opacity: .65; cursor: default; }
+    .pregunta.resuelta { background: #c4e6c6; }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000b;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 10;
+    }
+    .modal {
+      background: var(--verde-claro);
+      border: 2px solid var(--dorado);
+      border-radius: 16px;
+      padding: 22px 18px;
+      max-width: 360px;
+      width: 100%;
+    }
+    .modal h2 { margin: 0; font-size: 18px; color: var(--crema); line-height: 1.4; }
+    .opciones { display: grid; gap: 10px; margin-top: 16px; }
+    .btn-opcion, .btn-enviar {
+      background: var(--crema);
+      color: var(--verde);
+      border: 0;
+      padding: 12px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-opcion:disabled, .btn-enviar:disabled { opacity: .6; cursor: default; }
+    .respuesta-texto { display: grid; gap: 10px; margin-top: 16px; }
+    .respuesta-texto input {
+      width: 100%;
+      border: 2px solid var(--dorado);
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      font-size: 16px;
+    }
+    .error-msg { color: #ffaaaa; font-size: 14px; margin-top: 12px; min-height: 22px; font-weight: 700; }
+    .btn-cerrar {
+      background: transparent;
+      color: #fff;
+      border: 1px solid var(--dorado);
+      padding: 8px 16px;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .btn-cerrar:disabled { opacity: .5; cursor: default; }
+    .mensaje-final {
+      display: none;
+      background: var(--crema);
+      color: var(--verde);
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    @media (max-width: 360px) {
+      .preguntas { grid-template-columns: 1fr; }
+      .pregunta:last-child { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>🔒 El reto de Navidad</h1>
+    <p class="subtitulo">Responde las cinco preguntas para descubrir la foto.</p>
+
+    <div class="pantalla" id="pantalla" role="img" aria-label="Pantalla negra: la foto sigue oculta"></div>
+    <p class="contador" id="contador">Preguntas resueltas: 0 de 5</p>
+
+    <div class="preguntas" aria-label="Preguntas">
+      <button class="pregunta" id="pregunta-0" onclick="abrirPregunta(0)">📜 El poeta</button>
+      <button class="pregunta" id="pregunta-1" onclick="abrirPregunta(1)">🚗 El coche de Manu</button>
+      <button class="pregunta" id="pregunta-2" onclick="abrirPregunta(2)">🏔️ Los bomberos</button>
+      <button class="pregunta" id="pregunta-3" onclick="abrirPregunta(3)">🎬 La película</button>
+      <button class="pregunta" id="pregunta-4" onclick="abrirPregunta(4)">🌊 Míkonos</button>
+    </div>
+
+    <div class="mensaje-final" id="mensaje-final">🎉 ¡Lo has conseguido! Ya puedes ver la foto y buscar la siguiente pista.</div>
+  </main>
+
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-pregunta">
+    <div class="modal">
+      <h2 id="modal-pregunta"></h2>
+      <div id="modal-contenido"></div>
+      <div class="error-msg" id="modal-error" aria-live="polite"></div>
+      <button class="btn-cerrar" id="btn-cerrar" onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    // Deja pista4.jpeg en la misma carpeta que este archivo.
+    const FOTO_SECRETA = "pista4.jpeg";
+    const TIEMPO_ESPERA = 15;
+
+    const PREGUNTAS = [
+      {
+        texto: "¿Cuál es el poeta favorito de tu madre?",
+        opciones: ["Bécquer", "Lorca", "Antonio Machado", "Rosalía de Castro"],
+        correcta: 1,
+        tipo: "opciones"
+      },
+      {
+        texto: "¿Qué coche de Manu tenía una ventana en el techo que se abría con manivela?",
+        respuestas: ["rover"],
+        tipo: "texto"
+      },
+      {
+        texto: "¿De dónde veníais en los Dolomitas cuando vinieron los bomberos?",
+        respuestas: ["alpe di siusi"],
+        tipo: "texto"
+      },
+      {
+        texto: "¿Qué película de Disney te da mucho miedo?",
+        opciones: ["Alicia en el país de las maravillas", "Dumbo", "Pinocho", "Harry Potter y la cámara secreta"],
+        correcta: 2,
+        tipo: "opciones"
+      },
+      {
+        texto: "¿En qué año fuisteis a Míkonos?",
+        opciones: ["2022", "2018", "2023", "2021"],
+        correcta: 2,
+        tipo: "opciones"
+      }
+    ];
+
+    let preguntaActual = null;
+    let resueltas = 0;
+    let esperando = false;
+    let temporizador = null;
+
+    function abrirPregunta(indice) {
+      if (document.getElementById(`pregunta-${indice}`).disabled) return;
+      preguntaActual = indice;
+      const pregunta = PREGUNTAS[indice];
+      document.getElementById("modal-pregunta").textContent = pregunta.texto;
+      document.getElementById("modal-error").textContent = "";
+      const contenedor = document.getElementById("modal-contenido");
+      contenedor.replaceChildren();
+
+      if (pregunta.tipo === "texto") {
+        const formulario = document.createElement("form");
+        formulario.className = "respuesta-texto";
+        formulario.innerHTML = '<input id="respuesta" type="text" autocomplete="off" placeholder="Escribe tu respuesta" aria-label="Tu respuesta"><button class="btn-enviar" type="submit">Comprobar</button>';
+        formulario.addEventListener("submit", evento => {
+          evento.preventDefault();
+          comprobarTexto(document.getElementById("respuesta").value);
+        });
+        contenedor.appendChild(formulario);
+      } else {
+        const opciones = document.createElement("div");
+        opciones.className = "opciones";
+        pregunta.opciones.forEach((opcion, i) => {
+          const boton = document.createElement("button");
+          boton.type = "button";
+          boton.className = "btn-opcion";
+          boton.textContent = opcion;
+          boton.addEventListener("click", () => comprobarOpcion(i));
+          opciones.appendChild(boton);
+        });
+        contenedor.appendChild(opciones);
+      }
+
+      document.getElementById("btn-cerrar").disabled = false;
+      document.getElementById("modal-overlay").style.display = "flex";
+      const input = document.getElementById("respuesta");
+      if (input) input.focus();
+    }
+
+    function normalizar(texto) {
+      return texto.trim().toLocaleLowerCase("es")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\p{L}\p{N}\s]/gu, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function comprobarTexto(texto) {
+      if (esperando) return;
+      const pregunta = PREGUNTAS[preguntaActual];
+      const respuesta = normalizar(texto);
+      if (pregunta.respuestas.some(correcta => normalizar(correcta) === respuesta)) {
+        resolverPregunta();
+      } else {
+        fallo();
+      }
+    }
+
+    function comprobarOpcion(elegida) {
+      if (esperando) return;
+      if (elegida === PREGUNTAS[preguntaActual].correcta) resolverPregunta();
+      else fallo();
+    }
+
+    function resolverPregunta() {
+      const boton = document.getElementById(`pregunta-${preguntaActual}`);
+      boton.disabled = true;
+      boton.classList.add("resuelta");
+      boton.textContent = `✅ ${boton.textContent.replace(/^[^ ]+ /, "")}`;
+      resueltas++;
+      document.getElementById("contador").textContent = `Preguntas resueltas: ${resueltas} de ${PREGUNTAS.length}`;
+      cerrarModal();
+
+      if (resueltas === PREGUNTAS.length) {
+        const pantalla = document.getElementById("pantalla");
+        pantalla.style.backgroundImage = `url("${FOTO_SECRETA}")`;
+        pantalla.setAttribute("aria-label", "Foto de la pista revelada");
+        document.getElementById("mensaje-final").style.display = "block";
+      }
+    }
+
+    function fallo() {
+      esperando = true;
+      const error = document.getElementById("modal-error");
+      const botones = document.querySelectorAll(".btn-opcion, .btn-enviar");
+      const input = document.getElementById("respuesta");
+      const cerrar = document.getElementById("btn-cerrar");
+      botones.forEach(boton => boton.disabled = true);
+      if (input) input.disabled = true;
+      cerrar.disabled = true;
+      let segundos = TIEMPO_ESPERA;
+      error.textContent = `❌ No es correcto. Espera ${segundos} segundos para volver a intentarlo.`;
+      temporizador = window.setInterval(() => {
+        segundos--;
+        if (segundos <= 0) {
+          window.clearInterval(temporizador);
+          temporizador = null;
+          esperando = false;
+          error.textContent = "Ya puedes volver a intentarlo.";
+          botones.forEach(boton => boton.disabled = false);
+          if (input) { input.disabled = false; input.focus(); }
+          cerrar.disabled = false;
+        } else {
+          error.textContent = `❌ No es correcto. Espera ${segundos} segundos para volver a intentarlo.`;
+        }
+      }, 1000);
+    }
+
+    function cerrarModal() {
+      if (esperando) return;
+      document.getElementById("modal-overlay").style.display = "none";
+    }
+  </script>
+</body>
+</html>

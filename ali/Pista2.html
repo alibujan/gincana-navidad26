@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle de los Dolomitas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2eb;color:#193d32;font-family:Arial,sans-serif;padding:16px}main{max-width:620px;margin:auto}header,section{padding:20px;border-radius:20px;margin-bottom:16px}header{background:#193d32;color:white}h1{font: bold 32px Georgia,serif;margin:12px 0}p{font-size:18px;line-height:1.5}section{background:white;border:1px solid #ddd}#board{display:grid;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:8px;background:#dce5dc}.piece{margin:0;padding:0;border:1px solid white;border-radius:0;background-repeat:no-repeat;cursor:pointer;min-width:0;min-height:0;touch-action:none}.piece.selected{outline:4px solid #f6bd42;outline-offset:-5px;z-index:1}.controls{display:flex;gap:10px;flex-wrap:wrap}.controls button{flex:1;background:#193d32;color:white;border:0;border-radius:10px;padding:14px;font-size:17px;font-weight:bold}#success{background:#193d32;color:white;text-align:center}#status{font-size:18px;font-weight:bold;margin:12px 0}[hidden]{display:none!important}.solved .piece{border-color:transparent}.piece:focus-visible{outline:4px solid orange;outline-offset:-4px}
+</style>
+</head>
+<body><main>
+<header>🎄 GINCANA DE NADAL<h1>Un recuerdo en los Dolomitas</h1><p>La foto está hecha piezas. Reconstrúyela para descubrir la siguiente pista.</p></header>
+<section><h2>🧩 Completa el puzzle</h2><p id="status" role="status">Cargando fotografía…</p><div id="board" hidden></div><p>Arrastra una pieza hasta otra para intercambiarlas, o toca primero una y después otra.</p><div class="controls"><button id="reset" disabled>Volver a mezclar</button></div></section>
+<section id="success" hidden><h1>🎉 ¡Puzzle completado!</h1><p>¡Habéis reconstruido la fotografía!</p><h2>La siguiente pista:</h2><p id="clue"></p></section>
+</main>
+<script>
+const FOTO='./dolomitas.jpeg';
+const PISTA='la pareja de un guardián galáctico soy y con sombrero rojo voy.';
+const ROWS=3, EASY_AFTER=100;
+let cols=4;
+const board=document.getElementById('board'), status=document.getElementById('status'), success=document.getElementById('success'), reset=document.getElementById('reset');
+let order=[], selected=null, moves=0, solved=false, gesture=null;
+function shuffle(){
+ const count=cols*ROWS;
+ order=Array.from({length:count},(_,i)=>i);
+ for(let i=count-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+ if(order.every((v,i)=>v===i)) [order[0],order[1]]=[order[1],order[0]];
+ selected=null;solved=false;gesture=null;success.hidden=true;
+ board.style.gridTemplateColumns=`repeat(${cols}, 1fr)`;
+ board.style.gridTemplateRows=`repeat(${ROWS}, 1fr)`;
+ render();
+}
+function render(){
+ board.classList.toggle('solved',solved);
+ board.replaceChildren();
+ order.forEach((v,i)=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='piece'+(selected===i?' selected':'');
+  b.dataset.index=i;
+  b.setAttribute('aria-label','Pieza en posición '+(i+1));
+  b.setAttribute('aria-pressed',String(selected===i));
+  b.style.backgroundImage=`url('${FOTO}')`;
+  b.style.backgroundSize=`${cols*100}% ${ROWS*100}%`;
+  b.style.backgroundPosition=`${(v%cols)*100/(cols-1)}% ${Math.floor(v/cols)*100/(ROWS-1)}%`;
+  board.append(b);
+ });
+ status.textContent=solved
+  ? '¡Puzzle completado! · '+moves+' movimientos'
+  : (cols===3?'Modo más fácil · 9 piezas · ':'')+'Movimientos: '+moves;
+}
+function swap(a,b){
+ if(solved||a===b)return;
+ [order[a],order[b]]=[order[b],order[a]];
+ moves++;
+ selected=null;
+ solved=order.every((v,i)=>v===i);
+ // Si el movimiento 100 completa la foto, se conserva la victoria.
+ if(!solved && cols===4 && moves>=EASY_AFTER){
+  cols=3;
+  shuffle();
+  return;
+ }
+ render();
+ if(solved){
+  success.hidden=false;
+  success.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+}
+function choose(i){if(solved)return;if(selected===null){selected=i;render();}else if(selected===i){selected=null;render();}else swap(selected,i);}
+board.addEventListener('pointerdown',e=>{const p=e.target.closest('.piece');if(!p||solved||!e.isPrimary||e.button!==0)return;e.preventDefault();gesture={id:e.pointerId,index:Number(p.dataset.index),x:e.clientX,y:e.clientY};board.setPointerCapture(e.pointerId);});
+board.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const g=gesture;gesture=null;const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.piece');if(!p||!board.contains(p))return;const i=Number(p.dataset.index);if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>10){if(i!==g.index)swap(g.index,i);}else choose(g.index);});
+board.addEventListener('pointercancel',()=>{gesture=null;});
+board.addEventListener('click',e=>{const p=e.target.closest('.piece');if(p&&e.detail===0)choose(Number(p.dataset.index));});
+reset.addEventListener('click',()=>{moves=0;cols=4;shuffle();});
+document.getElementById('clue').textContent=PISTA;
+const img=new Image();img.onload=()=>{board.style.aspectRatio=`${img.naturalWidth} / ${img.naturalHeight}`;board.hidden=false;reset.disabled=false;shuffle();};img.onerror=()=>{status.textContent='No se pudo cargar dolomitas.webp. Comprueba que está junto a puzzle_dolomitas.html y que el nombre coincide.';};img.src=FOTO;
+</script></body></html>
