@@ -173,7 +173,6 @@
         if (e && e.cancelable) e.preventDefault();
         jugando = true;
         puntos = 0;
-        velocidad = 4.8;
         frame = 0;
         moverIzq = false;
         moverDer = false;
@@ -215,8 +214,10 @@
       }
 
       function dibujarArbol(x, y) {
+        // Tronco
         ctx.fillStyle = "#5c3d2e";
         ctx.fillRect(x - 3, y - 6, 6, 10);
+        // Copa
         ctx.fillStyle = "#2b6e44";
         ctx.beginPath();
         ctx.moveTo(x, y - 30);
@@ -227,6 +228,7 @@
       }
 
       function dibujarEsquiador(x, y) {
+        // Esquís
         ctx.strokeStyle = "#1c3d5a";
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -236,9 +238,11 @@
         ctx.lineTo(x + 6, y + 12);
         ctx.stroke();
 
+        // Cuerpo (chaqueta roja)
         ctx.fillStyle = "#c92a2a";
         ctx.fillRect(x - 7, y - 4, 14, 12);
 
+        // Cabeza / casco
         ctx.fillStyle = "#d4af37";
         ctx.beginPath();
         ctx.arc(x, y - 9, 6, 0, Math.PI * 2);
@@ -288,12 +292,10 @@
         if (!jugando) return;
         frame++;
 
-        if (moverIzq) skier.x -= 6.5;
-        if (moverDer) skier.x += 6.5;
+ 
         skier.x = Math.max(18, Math.min(canvas.width - 18, skier.x));
 
-        if (frame % 60 === 0) crearPuerta();
-        if (frame % 32 === 0) crearArbol();
+
 
         for (let i = puertas.length - 1; i >= 0; i--) {
           const p = puertas[i];
@@ -304,7 +306,7 @@
             if (skier.x >= p.xIzq && skier.x <= p.xDer) {
               puntos++;
               puntosEl.textContent = puntos;
-              velocidad = Math.min(8.5, velocidad + 0.14);
+          
               if (puntos >= META) {
                 dibujar();
                 terminar("🏆 ¡Descenso perfecto!<br><strong>Has desbloqueado la siguiente pista:</strong><br><br><em>(Escribe aquí tu pista secreta)</em>");
