@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pista Musical</title>
+  <title>Pista Secreta</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -16,86 +16,82 @@
       margin: 0;
       padding: 20px;
       text-align: center;
+      box-sizing: border-box;
     }
     .card {
       background: #1e4d38;
-      padding: 30px 24px;
+      padding: 28px 22px;
       border-radius: 16px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-      max-width: 380px;
+      max-width: 360px;
       width: 100%;
       border: 2px solid #d4af37;
+      box-sizing: border-box;
     }
     h2 {
       margin-top: 0;
-      color: #fff;
+      margin-bottom: 10px;
+      font-size: 21px;
     }
-    .pista {
-      background: #fff9db;
-      color: #212529;
-      padding: 16px;
-      border-radius: 10px;
-      margin: 16px 0;
-      font-size: 16px;
+    .pista-texto {
+      color: #fff9db;
+      font-size: 15px;
+      margin-top: 0;
+      margin-bottom: 20px;
       line-height: 1.5;
       font-style: italic;
     }
-    .video-container {
-      position: relative;
-      padding-bottom: 56.25%; /* Formato 16:9 */
-      height: 0;
-      overflow: hidden;
-      border-radius: 10px;
-      border: 2px solid #d4af37;
-      margin-bottom: 18px;
-    }
-    .video-container iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .btn-youtube {
-      display: inline-block;
-      background-color: #c92a2a;
-      color: white;
-      text-decoration: none;
-      padding: 12px 24px;
-      font-size: 16px;
+    .btn-audio {
+      background-color: #d4af37;
+      color: #143627;
+      border: none;
+      padding: 16px 24px;
+      font-size: 17px;
       font-weight: bold;
-      border-radius: 8px;
+      border-radius: 12px;
+      cursor: pointer;
       width: 100%;
-      box-sizing: border-box;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .btn-audio:active {
+      transform: scale(0.97);
     }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <h2>🎵 Escucha con atención</h2>
-    
-    <div class="pista">
-      Sube el volumen y presta oído a esta canción...<br>
-      ¡La pista está en su color!
-    </div>
+    <h2>🎵 Pista Musical</h2>
+    <p class="pista-texto">
+      Sube el volumen, dale al play y escucha con atención…<br>
+      el secreto está en esta canción.
+    </p>
 
-    <!-- Reproductor incrustado de Yellow (Coldplay) -->
-    <div class="video-container">
-      <iframe 
-        src="https://www.youtube.com/embed/yKNxeF4KMsY" 
-        title="Coldplay - Yellow" 
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-        allowfullscreen>
-      </iframe>
-    </div>
+    <button id="btn-play" class="btn-audio" onclick="toggleAudio()">▶️ Escuchar pista</button>
 
-    <!-- Botón de respaldo para abrir directo en YouTube -->
-    <a class="btn-youtube" href="https://www.youtube.com/watch?v=yKNxeF4KMsY" target="_blank">
-      ▶ Abrir en YouTube
-    </a>
+    <audio id="audio-pista" preload="auto">
+      <source src="Pista%20Cece.m4a" type="audio/mp4">
+    </audio>
   </div>
+
+  <script>
+    const audio = document.getElementById("audio-pista");
+    const btn = document.getElementById("btn-play");
+
+    function toggleAudio() {
+      if (audio.paused) {
+        audio.play();
+        btn.textContent = "⏸️ Pausar pista";
+      } else {
+        audio.pause();
+        btn.textContent = "▶️ Escuchar pista";
+      }
+    }
+
+    audio.addEventListener("ended", () => {
+      btn.textContent = "▶️ Escuchar pista";
+    });
+  </script>
 
 </body>
 </html>

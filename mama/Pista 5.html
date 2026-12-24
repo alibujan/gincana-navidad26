@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pista Secreta</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #143627;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #1e4d38;
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 380px;
+      width: 100%;
+      border: 2px solid #d4af37;
+      box-sizing: border-box;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 21px;
+    }
+    .pista-texto {
+      color: #fff9db;
+      font-size: 14px;
+      margin-top: 0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+      font-style: italic;
+    }
+    .video-contenedor {
+      position: relative;
+      border-radius: 10px;
+      border: 2px solid #d4af37;
+      background: #000;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      display: block;
+    }
+    .btn-play {
+      background-color: #c92a2a;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .caja-pregunta {
+      background: #fff9db;
+      color: #143627;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .opciones {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-opcion {
+      background-color: #143627;
+      color: #fff9db;
+      border: 2px solid #d4af37;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+    .btn-opcion:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .oculto { display: none; }
+    .penalizacion {
+      background: #c92a2a;
+      color: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🎬 Anuncio Bloqueado</h2>
+    <p class="pista-texto">
+      Pulsa play para empezar. El vídeo se pausará solo…<br>
+      responde bien para desbloquear el resto.<br>
+      <strong>¡Ojo! Cada fallo son 30 segundos de penalización.</strong>
+    </p>
+
+    <div class="video-contenedor">
+      <video id="video-pista" playsinline preload="auto">
+        <source src="Pista4.mov" type="video/mp4">
+        <source src="Pista4.mov" type="video/quicktime">
+      </video>
+    </div>
+
+    <button id="btn-iniciar" class="btn-play" onclick="empezarVideo()">▶️ Empezar vídeo</button>
+
+    <div id="bloque-pregunta" class="caja-pregunta oculto">
+      <strong id="texto-pregunta"></strong>
+      <div id="contenedor-opciones" class="opciones"></div>
+      <div id="aviso-penalizacion" class="penalizacion oculto">
+        ❌ ¡Incorrecto! Espera <span id="cuenta-atras">30</span> segundos…
+      </div>
+    </div>
+
+    <p id="mensaje-final" class="pista-texto oculto" style="margin-top: 14px; font-weight: bold;">
+      ✨ ¡Completado! Ahora ya sabes dónde buscar.
+    </p>
+  </div>
+
+  <script>
+    const PARADAS = [
+      {
+        segundo: 10,
+        pregunta: "Pregunta 1: ¿Cuál es el poeta favorito de tu hijo?",
+        opciones: [
+          "Federico García Lorca",
+          "Luis Cernuda",
+          "Gustavo Adolfo Bécquer",
+          "Antonio Machado"
+        ],
+        correcta: "Luis Cernuda",
+        hecha: false
+      },
+      {
+        segundo: 21,
+        pregunta: "Pregunta 2: ¿Cuál es la película favorita de tu hija?",
+        opciones: [
+          "Harry Potter",
+          "Star Wars",
+          "Enredados",
+          "La Bella y la Bestia"
+        ],
+        correcta: "La Bella y la Bestia",
+        hecha: false
+      }
+    ];
+
+    const video = document.getElementById("video-pista");
+    let paradaActual = null;
+    let timerPenalizacion = null;
+
+    function empezarVideo() {
+      document.getElementById("btn-iniciar").classList.add("oculto");
+      video.play();
+    }
+
+    video.addEventListener("timeupdate", () => {
+      const actual = video.currentTime;
+      for (let i = 0; i < PARADAS.length; i++) {
+        if (!PARADAS[i].hecha && actual >= PARADAS[i].segundo) {
+          video.pause();
+          paradaActual = PARADAS[i];
+          mostrarPregunta(paradaActual);
+          break;
+        }
+      }
+    });
+
+    video.addEventListener("ended", () => {
+      document.getElementById("mensaje-final").classList.remove("oculto");
+    });
+
+    function mostrarPregunta(parada) {
+      document.getElementById("texto-pregunta").textContent = parada.pregunta;
+      document.getElementById("aviso-penalizacion").classList.add("oculto");
+
+      const contenedor = document.getElementById("contenedor-opciones");
+      contenedor.innerHTML = "";
+
+      parada.opciones.forEach(opcion => {
+        const btn = document.createElement("button");
+        btn.className = "btn-opcion";
+        btn.textContent = opcion;
+        btn.onclick = () => comprobarRespuesta(opcion);
+        contenedor.appendChild(btn);
+      });
+
+      document.getElementById("bloque-pregunta").classList.remove("oculto");
+    }
+
+    function comprobarRespuesta(elegida) {
+      if (paradaActual && elegida === paradaActual.correcta) {
+        paradaActual.hecha = true;
+        document.getElementById("bloque-pregunta").classList.add("oculto");
+        video.play();
+      } else {
+        activarPenalizacion();
+      }
+    }
+
+    function activarPenalizacion() {
+      const botones = document.querySelectorAll(".btn-opcion");
+      botones.forEach(btn => btn.disabled = true);
+
+      const aviso = document.getElementById("aviso-penalizacion");
+      const contador = document.getElementById("cuenta-atras");
+      let segundos = 30;
+
+      contador.textContent = segundos;
+      aviso.classList.remove("oculto");
+
+      clearInterval(timerPenalizacion);
+      timerPenalizacion = setInterval(() => {
+        segundos--;
+        contador.textContent = segundos;
+
+        if (segundos <= 0) {
+          clearInterval(timerPenalizacion);
+          aviso.classList.add("oculto");
+          botones.forEach(btn => btn.disabled = false);
+        }
+      }, 1000);
+    }
+  </script>
+
+</body>
+</html>

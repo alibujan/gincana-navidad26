@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pista Secreta - Slalom</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #143627;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      text-align: center;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .card {
+      background: #1e4d38;
+      padding: 20px 16px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 380px;
+      width: 100%;
+      border: 2px solid #d4af37;
+      box-sizing: border-box;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 20px;
+    }
+    .marcador {
+      color: #fff9db;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .canvas-contenedor {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #d4af37;
+      background: #eef6ff;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+    .controles {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .btn-control {
+      flex: 1;
+      background-color: #d4af37;
+      color: #143627;
+      border: none;
+      padding: 14px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-control:active {
+      transform: scale(0.96);
+    }
+    .btn-inicio {
+      background-color: #c92a2a;
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+    }
+    .pista-final {
+      background: #fff9db;
+      color: #143627;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 14px;
+      font-size: 15px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>⛷️ Reto Slalom</h2>
+    <div class="marcador">Banderillas: <span id="puntos">0</span> / 10</div>
+
+    <div class="canvas-contenedor">
+      <canvas id="juego" width="320" height="420"></canvas>
+    </div>
+
+    <div class="controles" id="panel-controles">
+      <button class="btn-control" id="btn-izq">⬅️</button>
+      <button class="btn-control" id="btn-der">➡️</button>
+    </div>
+
+    <button class="btn-inicio" id="btn-empezar" onclick="iniciarJuego()">▶️ Empezar descenso</button>
+
+    <div id="mensaje-estado" class="pista-final oculto"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("juego");
+    const ctx = canvas.getContext("2d");
+    const puntosEl = document.getElementById("puntos");
+    const estadoEl = document.getElementById("mensaje-estado");
+    const btnEmpezar = document.getElementById("btn-empezar");
+
+    const META = 10;
+    let jugando = false;
+    let puntos = 0;
+    let velocidad = 3.2;
+    let skier = { x: canvas.width / 2, y: 95, r: 12 };
+    let moverIzq = false;
+    let moverDer = false;
+    let puertas = [];
+    let arboles = [];
+    let frame = 0;
+    let animId;
+
+    // Controles táctiles y ratón
+    const btnIzq = document.getElementById("btn-izq");
+    const btnDer = document.getElementById("btn-der");
+
+    function bindBtn(btn, dir) {
+      const start = (e) => { e.preventDefault(); if (dir === 'izq') moverIzq = true; else moverDer = true; };
+      const end = (e) => { e.preventDefault(); if (dir === 'izq') moverIzq = false; else moverDer = false; };
+      btn.addEventListener("touchstart", start, { passive: false });
+      btn.addEventListener("touchend", end);
+      btn.addEventListener("mousedown", start);
+      btn.addEventListener("mouseup", end);
+      btn.addEventListener("mouseleave", end);
+    }
+    bindBtn(btnIzq, 'izq');
+    bindBtn(btnDer, 'der');
+
+    // Controles teclado
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") moverIzq = true;
+      if (e.key === "ArrowRight") moverDer = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft") moverIzq = false;
+      if (e.key === "ArrowRight") moverDer = false;
+    });
+
+    function iniciarJuego() {
+      jugando = true;
+      puntos = 0;
+      velocidad = 3.2;
+      frame = 0;
+      skier.x = canvas.width / 2;
+      puertas = [];
+      arboles = [];
+      puntosEl.textContent = puntos;
+      estadoEl.classList.add("oculto");
+      btnEmpezar.classList.add("oculto");
+      crearPuerta();
+      bucle();
+    }
+
+    function crearPuerta() {
+      const anchoPuerta = 92;
+      const margen = 26;
+      const xCentro = margen + anchoPuerta / 2 + Math.random() * (canvas.width - margen * 2 - anchoPuerta);
+      const color = (puertas.length % 2 === 0) ? "#e03131" : "#1971c2";
+      puertas.push({
+        xIzq: xCentro - anchoPuerta / 2,
+        xDer: xCentro + anchoPuerta / 2,
+        y: canvas.height + 20,
+        color,
+        pasada: false
+      });
+    }
+
+    function crearArbol() {
+      const x = 18 + Math.random() * (canvas.width - 36);
+      // Evitar poner árboles justo en medio de la última puerta
+      if (puertas.length > 0) {
+        const u = puertas[puertas.length - 1];
+        if (x > u.xIzq - 18 && x < u.xDer + 18) return;
+      }
+      arboles.push({ x, y: canvas.height + 20 });
+    }
+
+    function dibujar() {
+      // Nieve de fondo
+      ctx.fillStyle = "#eef6ff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Líneas suaves de pista
+      ctx.strokeStyle = "#d8e6f3";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const ly = ((frame * velocidad + i * 75) % (canvas.height + 40)) - 20;
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(canvas.width, ly);
+        ctx.stroke();
+      }
+
+      // Puertas (banderillas)
+      puertas.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.xIzq - 3, p.y - 24, 6, 28);
+        ctx.fillRect(p.xDer - 3, p.y - 24, 6, 28);
+        // Banderas pequeñas
+        ctx.fillRect(p.xIzq, p.y - 24, 14, 10);
+        ctx.fillRect(p.xDer - 14, p.y - 24, 14, 10);
+      });
+
+      // Árboles
+      arboles.forEach(a => {
+        ctx.font = "28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🌲", a.x, a.y);
+      });
+
+      // Esquiador
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⛷️", skier.x, skier.y + 8);
+    }
+
+    function terminar(texto) {
+      jugando = false;
+      cancelAnimationFrame(animId);
+      estadoEl.innerHTML = texto;
+      estadoEl.classList.remove("oculto");
+      btnEmpezar.textContent = "🔄 Reintentar descenso";
+      btnEmpezar.classList.remove("oculto");
+    }
+
+    function bucle() {
+      if (!jugando) return;
+      frame++;
+
+      if (moverIzq) skier.x -= 4.6;
+      if (moverDer) skier.x += 4.6;
+      skier.x = Math.max(18, Math.min(canvas.width - 18, skier.x));
+
+      if (frame % 95 === 0) crearPuerta();
+      if (frame % 65 === 0) crearArbol();
+
+      // Mover puertas y comprobar paso
+      for (let i = puertas.length - 1; i >= 0; i--) {
+        const p = puertas[i];
+        p.y -= velocidad;
+
+        if (!p.pasada && p.y <= skier.y) {
+          p.pasada = true;
+          if (skier.x >= p.xIzq && skier.x <= p.xDer) {
+            puntos++;
+            puntosEl.textContent = puntos;
+            velocidad += 0.15;
+            if (puntos >= META) {
+              dibujar();
+              terminar("🏆 ¡Descenso perfecto!<br><strong>Has desbloqueado la siguiente pista:</strong><br><br><em>(Escribe aquí tu pista secreta)</em>");
+              return;
+            }
+          } else {
+            dibujar();
+            terminar("🚩 ¡Te has saltado una banderilla!<br>Vuelve a intentarlo para llegar a 10.");
+            return;
+          }
+        }
+        if (p.y < -40) puertas.splice(i, 1);
+      }
+
+      // Mover árboles y comprobar choque
+      for (let i = arboles.length - 1; i >= 0; i--) {
+        const a = arboles[i];
+        a.y -= velocidad;
+
+        const dx = skier.x - a.x;
+        const dy = skier.y - (a.y - 10);
+        if (Math.hypot(dx, dy) < 20) {
+          dibujar();
+          terminar("💥 ¡Chocaste con un pino!<br>Pulsa reintentar y baja con cuidado.");
+          return;
+        }
+        if (a.y < -40) arboles.splice(i, 1);
+      }
+
+      dibujar();
+      animId = requestAnimationFrame(bucle);
+    }
+
+    dibujar();
+  </script>
+
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>El Bosque de los Cuatro Vientos</title>
+  <title>Servicio de Farmacia - HM Modelo</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -20,243 +20,148 @@
     }
     .card {
       background: #1e4d38;
-      padding: 24px 20px;
+      padding: 28px 22px;
       border-radius: 16px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-      max-width: 380px;
+      max-width: 370px;
       width: 100%;
       border: 2px solid #d4af37;
       box-sizing: border-box;
     }
+    .badge {
+      display: inline-block;
+      background: #d4af37;
+      color: #143627;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
     h2 {
-      margin-top: 0;
-      margin-bottom: 8px;
+      margin: 6px 0 12px;
       font-size: 20px;
     }
-    .subtitulo {
+    .expediente {
+      background: rgba(0, 0, 0, 0.25);
+      border-left: 3px solid #d4af37;
+      padding: 12px 14px;
+      border-radius: 8px;
       font-size: 14px;
+      line-height: 1.5;
+      text-align: left;
       color: #fff9db;
-      margin-top: 0;
-      margin-bottom: 16px;
-      font-style: italic;
+      margin-bottom: 18px;
     }
-    /* Contenedor de la imagen dividida en 4 */
-    .grid-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1; /* Cuadrada; puedes cambiar a 4 / 3 o 3 / 4 si tu foto no es cuadrada */
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid #d4af37;
-      background-size: cover;
-      background-position: center;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-    }
-    .tile {
-      background-color: #111;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      transition: opacity 0.6s ease, background-color 0.2s;
-      color: #d4af37;
-      font-weight: bold;
+    input {
       font-size: 18px;
-      user-select: none;
-    }
-    .tile:hover {
-      background-color: #1c1c1c;
-    }
-    .tile span {
-      font-size: 12px;
-      margin-top: 4px;
-      color: #fff9db;
-      font-weight: normal;
-    }
-    .tile.unlocked {
-      opacity: 0;
-      pointer-events: none;
-    }
-    /* Ventana emergente de la pregunta */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 100;
-    }
-    .modal {
-      background: #1e4d38;
-      border: 2px solid #d4af37;
-      border-radius: 16px;
-      padding: 22px 18px;
-      max-width: 340px;
-      width: 100%;
       text-align: center;
-    }
-    .modal h3 {
-      margin-top: 0;
-      font-size: 17px;
-      color: #fff9db;
-      line-height: 1.4;
-    }
-    .opciones {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .btn-opcion {
-      background: #fff9db;
-      color: #143627;
-      border: none;
+      width: 100%;
+      box-sizing: border-box;
       padding: 12px;
       border-radius: 8px;
-      font-size: 15px;
+      border: 2px solid #d4af37;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    button {
+      background-color: #c92a2a;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
       font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-opcion:hover {
-      background: #f3e6a2;
-    }
-    .btn-cerrar {
-      background: transparent;
-      color: #fff;
-      border: 1px solid #d4af37;
-      padding: 8px 16px;
       border-radius: 8px;
-      margin-top: 14px;
       cursor: pointer;
-      font-size: 13px;
+      width: 100%;
     }
-    .error-msg {
-      color: #ff8787;
-      font-size: 14px;
-      margin-top: 12px;
-      min-height: 20px;
-      font-weight: bold;
-    }
-    .mensaje-final {
-      display: none;
+    .oculto { display: none; }
+    .error { color: #ff8787; margin-top: 12px; font-size: 14px; font-weight: bold; }
+    .pista {
       background: #fff9db;
       color: #143627;
-      padding: 14px;
+      padding: 18px;
       border-radius: 10px;
       margin-top: 16px;
-      font-weight: bold;
-      font-size: 15px;
-      line-height: 1.4;
+      font-size: 16px;
+      line-height: 1.5;
+      font-style: italic;
+    }
+    .pista img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <h2>🔒 Los Cuatro Vientos</h2>
-    <p class="subtitulo">Pulsa cada recuadro y responde correctamente para revelar la pista oculta.</p>
+    <div id="pantalla-bloqueo">
+      <div class="badge">💊 Farmacia HM Modelo</div>
+      <h2>Urgencia en la Cena</h2>
+      
+      <div class="expediente">
+        <strong>Paciente:</strong> Familiar en Nochebuena<br>
+        <strong>Cuadro clínico:</strong> Tras comerse un polvorón sin saber que llevaba frutos secos, empieza a hincharse y le cuesta respirar (shock anafiláctico).<br>
+        <strong>Acción requerida:</strong> ¿Cuál es el fármaco de primera elección que hay que inyectar ya mismo?
+      </div>
 
-    <div class="grid-container" id="grid">
-      <div class="tile" onclick="abrirPregunta(0)" id="tile-0">🔒<span>Norte</span></div>
-      <div class="tile" onclick="abrirPregunta(1)" id="tile-1">🔒<span>Este</span></div>
-      <div class="tile" onclick="abrirPregunta(2)" id="tile-2">🔒<span>Oeste</span></div>
-      <div class="tile" onclick="abrirPregunta(3)" id="tile-3">🔒<span>Sur</span></div>
+      <input type="text" id="respuesta" placeholder="Escribe el fármaco...">
+      <button onclick="comprobar()">Validar y Dispensar</button>
+      <p id="error" class="error oculto">❌ Validación denegada. Revisa el protocolo e inténtalo de nuevo.</p>
     </div>
 
-    <div class="mensaje-final" id="mensaje-final">
-      🎉 ¡Lo has conseguido! Ya tienes la pista completa para encontrar tu siguiente paso.
-    </div>
-  </div>
+    <div id="pantalla-pista" class="oculto">
+      <div class="badge">✅ Dispensación Autorizada</div>
+      <h2>🎁 Siguiente Pista</h2>
+      <div class="pista" id="contenido-pista">
+        ¡Enhorabuena, jefa de farmacia!
+        <br>
 
-  <!-- Ventana de la pregunta -->
-  <div class="modal-overlay" id="modal-overlay">
-    <div class="modal">
-      <h3 id="modal-pregunta"></h3>
-      <div class="opciones" id="modal-opciones"></div>
-      <div class="error-msg" id="modal-error"></div>
-      <button class="btn-cerrar" onclick="cerrarModal()">Cancelar</button>
+        Sal un segundo fuera de casa y deja el calor atrás, <br>
+        donde se cruzan los caminos que llevan a la Navidad.<br>
+        Sigue las flechas que marcan talleres y nieve sin cesar,<br>
+        y busca por detrás… ¡que allí la vas a encontrar!<br>
+        
+      </div>
     </div>
   </div>
 
   <script>
-    // --- 1. CONFIGURA AQUÍ TU FOTO ---
-    const FOTO_SECRETA = "Pista2.jpeg"; // Nombre exacto de tu imagen en la misma carpeta
+    // --- RESPUESTAS VÁLIDAS (mayúsculas y sin tildes) ---
+    const RESPUESTAS_VALIDAS = ["ADRENALINA", "EPINEFRINA"];
+    // ---------------------------------------------------
 
-    // --- 2. CONFIGURA AQUÍ LAS 4 PREGUNTAS ---
-    // "correcta" es el número de la respuesta correcta empezando por 0 (0 = 1ª, 1 = 2ª, 2 = 3ª, 3 = 4ª)
-    const PREGUNTAS = [
-      {
-        texto: "¿Dónde aparece muerto el monje en El bosque de los cuatro vientos?",
-        opciones: ["En la biblioteca", "En el claustro", "En el huerto", "En la cripta"],
-        correcta: 3
-      },
-      {
-        texto: "¿Cuántos anillos milenarios son clave en la historia?",
-        opciones: ["Siete", "Nueve", "Doce", "Cuatro"],
-        correcta: 1
-      },
-      {
-        texto: "¿Qué río atraviesa los cañones de la Ribeira Sacra?",
-        opciones: ["Miño", "Sil", "Duero", "Ulla"],
-        correcta: 1
-      },
-      {
-        texto: "¿Cómo se llama el monasterio donde transcurre la novela?",
-        opciones: ["Santo Estevo de Ribas de Sil", "San Pedro de Rocas", "Oseira", "Samos"],
-        correcta: 0
-      }
-    ];
-    // -----------------------------------------
-
-    document.getElementById("grid").style.backgroundImage = `url('${FOTO_SECRETA}')`;
-
-    let tileActual = null;
-    let desbloqueados = 0;
-
-    function abrirPregunta(indice) {
-      tileActual = indice;
-      const p = PREGUNTAS[indice];
-      document.getElementById("modal-pregunta").innerText = p.texto;
-      document.getElementById("modal-error").innerText = "";
-
-      const contenedor = document.getElementById("modal-opciones");
-      contenedor.innerHTML = "";
-
-      p.opciones.forEach((opcion, i) => {
-        const btn = document.createElement("button");
-        btn.className = "btn-opcion";
-        btn.innerText = opcion;
-        btn.onclick = () => comprobarRespuesta(i);
-        contenedor.appendChild(btn);
-      });
-
-      document.getElementById("modal-overlay").style.display = "flex";
+    function limpiarTexto(texto) {
+      return texto
+        .trim()
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
     }
 
-    function comprobarRespuesta(elegida) {
-      const p = PREGUNTAS[tileActual];
-      if (elegida === p.correcta) {
-        const tile = document.getElementById(`tile-${tileActual}`);
-        tile.classList.add("unlocked");
-        cerrarModal();
-        desbloqueados++;
-        if (desbloqueados === 4) {
-          document.getElementById("mensaje-final").style.display = "block";
-        }
+    function comprobar() {
+      const introducido = limpiarTexto(document.getElementById("respuesta").value);
+      if (RESPUESTAS_VALIDAS.includes(introducido)) {
+        document.getElementById("pantalla-bloqueo").classList.add("oculto");
+        document.getElementById("pantalla-pista").classList.remove("oculto");
       } else {
-        document.getElementById("modal-error").innerText = "❌ No es correcta. ¡Inténtalo de nuevo!";
+        document.getElementById("error").classList.remove("oculto");
+        document.getElementById("respuesta").value = "";
       }
     }
 
-    function cerrarModal() {
-      document.getElementById("modal-overlay").style.display = "none";
-    }
+    // Permite validar pulsando Enter/Intro
+    document.getElementById("respuesta").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        comprobar();
+      }
+    });
   </script>
 
 </body>
