@@ -109,11 +109,11 @@
     </div>
 
     <div class="controles" id="panel-controles">
-      <button class="btn-control" id="btn-izq">⬅️</button>
-      <button class="btn-control" id="btn-der">➡️</button>
+      <button type="button" class="btn-control" id="btn-izq">⬅️</button>
+      <button type="button" class="btn-control" id="btn-der">➡️</button>
     </div>
 
-    <button class="btn-inicio" id="btn-empezar" onclick="iniciarJuego()">▶️ Empezar descenso</button>
+    <button type="button" class="btn-inicio" id="btn-empezar">▶️ Empezar descenso</button>
 
     <div id="mensaje-estado" class="pista-final oculto"></div>
   </div>
@@ -137,7 +137,6 @@
     let frame = 0;
     let animId;
 
-    // Controles táctiles y ratón
     const btnIzq = document.getElementById("btn-izq");
     const btnDer = document.getElementById("btn-der");
 
@@ -146,6 +145,7 @@
       const end = (e) => { e.preventDefault(); if (dir === 'izq') moverIzq = false; else moverDer = false; };
       btn.addEventListener("touchstart", start, { passive: false });
       btn.addEventListener("touchend", end);
+      btn.addEventListener("touchcancel", end);
       btn.addEventListener("mousedown", start);
       btn.addEventListener("mouseup", end);
       btn.addEventListener("mouseleave", end);
@@ -153,7 +153,6 @@
     bindBtn(btnIzq, 'izq');
     bindBtn(btnDer, 'der');
 
-    // Controles teclado
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") moverIzq = true;
       if (e.key === "ArrowRight") moverDer = true;
@@ -163,11 +162,15 @@
       if (e.key === "ArrowRight") moverDer = false;
     });
 
+    btnEmpezar.addEventListener("click", iniciarJuego);
+
     function iniciarJuego() {
       jugando = true;
       puntos = 0;
       velocidad = 3.6;
       frame = 0;
+      moverIzq = false;
+      moverDer = false;
       skier.x = canvas.width / 2;
       puertas = [];
       arboles = [];
@@ -175,11 +178,12 @@
       estadoEl.classList.add("oculto");
       btnEmpezar.classList.add("oculto");
       crearPuerta();
+      if (animId) cancelAnimationFrame(animId);
       bucle();
     }
 
     function crearPuerta() {
-      const anchoPuerta = 68; // Puerta más estrecha
+      const anchoPuerta = 68;
       const margen = 22;
       const xCentro = margen + anchoPuerta / 2 + Math.random() * (canvas.width - margen * 2 - anchoPuerta);
       const color = (puertas.length % 2 === 0) ? "#e03131" : "#1971c2";
@@ -194,7 +198,6 @@
 
     function crearArbol() {
       const x = 18 + Math.random() * (canvas.width - 36);
-      // Evitar poner árboles justo en medio de la última puerta
       if (puertas.length > 0) {
         const u = puertas[puertas.length - 1];
         if (x > u.xIzq - 16 && x < u.xDer + 16) return;
@@ -203,9 +206,102 @@
     }
 
     function dibujar() {
-      // Nieve de fondo
       ctx.fillStyle = "#eef6ff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Líneas suaves de pista
-      ctx.strokeStyle = "#
+      ctx.strokeStyle = "#d8e6f3";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const ly = ((frame * velocidad + i * 75) % (canvas.height + 40)) - 20;
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(canvas.width, ly);
+        ctx.stroke();
+      }
+
+      puertas.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.xIzq - 3, p.y - 24, 6, 28);
+        ctx.fillRect(p.xDer - 3, p.y - 24, 6, 28);
+        ctx.fillRect(p.xIzq, p.y - 24, 14, 10);
+        ctx.fillRect(p.xDer - 14, p.y - 24, 14, 10);
+      });
+
+      arboles.forEach(a => {
+        ctx.font = "28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🌲", a.x, a.y);
+      });
+
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⛷️", skier.x, skier.y + 8);
+    }
+
+    function terminar(texto) {
+      jugando = false;
+      cancelAnimationFrame(animId);
+      estadoEl.innerHTML = texto;
+      estadoEl.classList.remove("oculto");
+      btnEmpezar.textContent = "🔄 Reintentar descenso";
+      btnEmpezar.classList.remove("oculto");
+    }
+
+    function bucle() {
+      if (!jugando) return;
+      frame++;
+
+      if (moverIzq) skier.x -= 5.2;
+      if (moverDer) skier.x += 5.2;
+      skier.x = Math.max(18, Math.min(canvas.width - 18, skier.x));
+
+      if (frame % 75 === 0) crearPuerta();
+      if (frame % 40 === 0) crearArbol();
+
+      for (let i = puertas.length - 1; i >= 0; i--) {
+        const p = puertas[i];
+        p.y -= velocidad;
+
+        if (!p.pasada && p.y <= skier.y) {
+          p.pasada = true;
+          if (skier.x >= p.xIzq && skier.x <= p.xDer) {
+            puntos++;
+            puntosEl.textContent = puntos;
+            velocidad = Math.min(6.2, velocidad + 0.08);
+            if (puntos >= META) {
+              dibujar();
+              terminar("🏆 ¡Descenso perfecto!<br><strong>Has desbloqueado la siguiente pista:</strong><br><br><em>(Escribe aquí tu pista secreta)</em>");
+              return;
+            }
+          } else {
+            dibujar();
+            terminar("🚩 ¡Te has saltado una banderilla!<br>Vuelve a intentarlo para llegar a 30.");
+            return;
+          }
+        }
+        if (p.y < -40) puertas.splice(i, 1);
+      }
+
+      for (let i = arboles.length - 1; i >= 0; i--) {
+        const a = arboles[i];
+        a.y -= velocidad;
+
+        const dx = skier.x - a.x;
+        const dy = skier.y - (a.y - 10);
+        if (Math.hypot(dx, dy) < 20) {
+          dibujar();
+          terminar("💥 ¡Chocaste con un pino!<br>Pulsa reintentar y baja con cuidado.");
+          return;
+        }
+        if (a.y < -40) arboles.splice(i, 1);
+      }
+
+      dibujar();
+      animId = requestAnimationFrame(bucle);
+    }
+
+    dibujar();
+  </script>
+
+</body>
+</html>
