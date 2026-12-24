@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reto Personal</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #143627;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #1e4d38;
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 380px;
+      width: 100%;
+      border: 2px solid #d4af37;
+      box-sizing: border-box;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+    .subtitulo {
+      font-size: 14px;
+      color: #fff9db;
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-style: italic;
+    }
+    /* Contenedor de la imagen dividida en 4 */
+    .grid-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1; /* Cuadrada; puedes cambiar a 4 / 3 o 3 / 4 si tu foto no es cuadrada */
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #d4af37;
+      background-size: cover;
+      background-position: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .tile {
+      background-color: #111;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.6s ease, background-color 0.2s;
+      color: #d4af37;
+      font-weight: bold;
+      font-size: 18px;
+      user-select: none;
+    }
+    .tile:hover {
+      background-color: #1c1c1c;
+    }
+    .tile span {
+      font-size: 12px;
+      margin-top: 4px;
+      color: #fff9db;
+      font-weight: normal;
+    }
+    .tile.unlocked {
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* Ventana emergente de la pregunta */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal {
+      background: #1e4d38;
+      border: 2px solid #d4af37;
+      border-radius: 16px;
+      padding: 22px 18px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal h3 {
+      margin-top: 0;
+      font-size: 17px;
+      color: #fff9db;
+      line-height: 1.4;
+    }
+    .opciones {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-opcion {
+      background: #fff9db;
+      color: #143627;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-opcion:hover {
+      background: #f3e6a2;
+    }
+    .input-respuesta {
+      font-size: 18px;
+      text-align: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #d4af37;
+      margin-bottom: 10px;
+    }
+    .btn-comprobar {
+      background: #c92a2a;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-cerrar {
+      background: transparent;
+      color: #fff;
+      border: 1px solid #d4af37;
+      padding: 8px 16px;
+      border-radius: 8px;
+      margin-top: 14px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .error-msg {
+      color: #ff8787;
+      font-size: 14px;
+      margin-top: 12px;
+      min-height: 20px;
+      font-weight: bold;
+    }
+    .mensaje-final {
+      display: none;
+      background: #fff9db;
+      color: #143627;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-weight: bold;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🔒 Reto en Familia</h2>
+    <p class="subtitulo">Pulsa cada recuadro y responde correctamente para revelar la pista oculta.</p>
+
+    <div class="grid-container" id="grid">
+      <div class="tile" onclick="abrirPregunta(0)" id="tile-0">🔒<span>Pregunta 1</span></div>
+      <div class="tile" onclick="abrirPregunta(1)" id="tile-1">🔒<span>Pregunta 2</span></div>
+      <div class="tile" onclick="abrirPregunta(2)" id="tile-2">🔒<span>Pregunta 3</span></div>
+      <div class="tile" onclick="abrirPregunta(3)" id="tile-3">🔒<span>Pregunta 4</span></div>
+    </div>
+
+    <div class="mensaje-final" id="mensaje-final">
+      🎉 ¡Lo has conseguido! Ya tienes la pista completa para encontrar tu siguiente paso.
+    </div>
+  </div>
+
+  <!-- Ventana de la pregunta -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <h3 id="modal-pregunta"></h3>
+      <div class="opciones" id="modal-opciones"></div>
+      <div class="error-msg" id="modal-error"></div>
+      <button class="btn-cerrar" onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. CONFIGURA AQUÍ TU FOTO ---
+    const FOTO_SECRETA = "Cuadro.jpeg";
+
+    // --- 2. CONFIGURA AQUÍ LAS 4 PREGUNTAS ---
+    const PREGUNTAS = [
+      {
+        tipo: "opcion",
+        texto: "¿Cuál es la película favorita de mamá?",
+        opciones: ["Casablanca", "Lo que el viento se llevó", "Titanic", "Sonrisas y lágrimas"],
+        correcta: 1
+      },
+      {
+        tipo: "texto",
+        texto: "¿Cuántos años tiene la abuela?",
+        respuesta: "80",
+        placeholder: "Escribe el número...",
+        teclado: "numeric"
+      },
+      {
+        tipo: "opcion",
+        texto: "¿Cuál es el cantante favorito de Ali?",
+        opciones: ["Melendi", "La Oreja de Van Gogh", "Sabina", "Estopa"],
+        correcta: 2
+      },
+      {
+        tipo: "texto",
+        texto: "¿Cómo se llamaba la primera perra que tuvimos en casa?",
+        respuesta: "taxi",
+        placeholder: "Escribe el nombre...",
+        teclado: "text"
+      }
+    ];
+    // -----------------------------------------
+
+    document.getElementById("grid").style.backgroundImage = `url('${FOTO_SECRETA}')`;
+
+    let tileActual = null;
+    let desbloqueados = 0;
+
+    function abrirPregunta(indice) {
+      tileActual = indice;
+      const p = PREGUNTAS[indice];
+      document.getElementById("modal-pregunta").innerText = p.texto;
+      document.getElementById("modal-error").innerText = "";
+
+      const contenedor = document.getElementById("modal-opciones");
+      contenedor.innerHTML = "";
+
+      if (p.tipo === "opcion") {
+        p.opciones.forEach((opcion, i) => {
+          const btn = document.createElement("button");
+          btn.className = "btn-opcion";
+          btn.innerText = opcion;
+          btn.onclick = () => comprobarRespuesta(i);
+          contenedor.appendChild(btn);
+        });
+      } else {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "input-respuesta";
+        input.placeholder = p.placeholder;
+        input.inputMode = p.teclado || "text";
+        input.autocomplete = "off";
+
+        const btn = document.createElement("button");
+        btn.className = "btn-comprobar";
+        btn.innerText = "Comprobar";
+        btn.onclick = () => comprobarTexto(input.value);
+
+        input.addEventListener("keypress", function(e) {
+          if (e.key === "Enter") comprobarTexto(input.value);
+        });
+
+        contenedor.appendChild(input);
+        contenedor.appendChild(btn);
+        setTimeout(() => input.focus(), 100);
+      }
+
+      document.getElementById("modal-overlay").style.display = "flex";
+    }
+
+    function desbloquearTile() {
+      const tile = document.getElementById(`tile-${tileActual}`);
+      tile.classList.add("unlocked");
+      cerrarModal();
+      desbloqueados++;
+      if (desbloqueados === 4) {
+        document.getElementById("mensaje-final").style.display = "block";
+      }
+    }
+
+    function comprobarRespuesta(elegida) {
+      const p = PREGUNTAS[tileActual];
+      if (elegida === p.correcta) {
+        desbloquearTile();
+      } else {
+        document.getElementById("modal-error").innerText = "❌ No es correcta. ¡Inténtalo de nuevo!";
+      }
+    }
+
+    function comprobarTexto(valor) {
+      const p = PREGUNTAS[tileActual];
+      if (valor.trim().toLowerCase() === p.respuesta.toLowerCase()) {
+        desbloquearTile();
+      } else {
+        document.getElementById("modal-error").innerText = "❌ No es correcta. ¡Inténtalo de nuevo!";
+      }
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-overlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

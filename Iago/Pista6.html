@@ -95,27 +95,48 @@
       line-height: 1.5;
       font-weight: 500;
     }
+    .pista-imagen {
+      background: #fff9db;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+    .pista-imagen img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+    }
     .oculto { display: none; }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <h2>⛷️ Reto Slalom</h2>
-    <div class="marcador">Banderillas: <span id="puntos">0</span> / 40</div>
+    <div id="pantalla-juego">
+      <h2>⛷️ Reto Slalom</h2>
+      <div class="marcador">Banderillas: <span id="puntos">0</span> / 40</div>
 
-    <div class="canvas-contenedor">
-      <canvas id="juego" width="320" height="420"></canvas>
+      <div class="canvas-contenedor">
+        <canvas id="juego" width="320" height="420"></canvas>
+      </div>
+
+      <div class="controles" id="panel-controles">
+        <button type="button" class="btn-control" id="btn-izq">⬅️</button>
+        <button type="button" class="btn-control" id="btn-der">➡️</button>
+      </div>
+
+      <button type="button" class="btn-inicio" id="btn-empezar">▶️ Empezar descenso</button>
+
+      <div id="mensaje-estado" class="pista-final oculto"></div>
     </div>
 
-    <div class="controles" id="panel-controles">
-      <button type="button" class="btn-control" id="btn-izq">⬅️</button>
-      <button type="button" class="btn-control" id="btn-der">➡️</button>
+    <div id="pantalla-pista" class="oculto">
+      <h2>🏆 ¡Descenso perfecto!</h2>
+      <div class="pista-imagen">
+        <img src="Reno.jpeg" alt="Pista desbloqueada">
+      </div>
     </div>
-
-    <button type="button" class="btn-inicio" id="btn-empezar">▶️ Empezar descenso</button>
-
-    <div id="mensaje-estado" class="pista-final oculto"></div>
   </div>
 
   <script>
@@ -289,6 +310,13 @@
         btnEmpezar.classList.remove("oculto");
       }
 
+      function mostrarPistaImagen() {
+        jugando = false;
+        if (animId) cancelAnimationFrame(animId);
+        document.getElementById("pantalla-juego").classList.add("oculto");
+        document.getElementById("pantalla-pista").classList.remove("oculto");
+      }
+
       function bucle() {
         if (!jugando) return;
         frame++;
@@ -312,7 +340,7 @@
               velocidad = Math.min(8.5, velocidad + 0.14);
               if (puntos >= META) {
                 dibujar();
-                terminar("🏆 ¡Descenso perfecto!<br><strong>Has desbloqueado la siguiente pista:</strong><br><br><em>(Escribe aquí tu pista secreta)</em>");
+                mostrarPistaImagen();
                 return;
               }
             } else {

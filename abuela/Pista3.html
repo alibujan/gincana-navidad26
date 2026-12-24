@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Bosque de los Recuerdos</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #143627;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #1e4d38;
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 420px;
+      width: 100%;
+      border: 2px solid #d4af37;
+      box-sizing: border-box;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+    .subtitulo {
+      font-size: 14px;
+      color: #fff9db;
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-style: italic;
+    }
+    /* Contenedor de la imagen dividida en 3 */
+    .grid-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #d4af37;
+      background-size: cover;
+      background-position: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr;
+    }
+    .tile {
+      background-color: rgba(17, 17, 17, 0.95);
+      border-right: 1px solid rgba(212, 175, 55, 0.4);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.6s ease, background-color 0.2s;
+      color: #d4af37;
+      font-weight: bold;
+      font-size: 18px;
+      user-select: none;
+    }
+    .tile:last-child {
+      border-right: none;
+    }
+    .tile:hover {
+      background-color: rgba(28, 28, 28, 0.95);
+    }
+    .tile span {
+      font-size: 12px;
+      margin-top: 4px;
+      color: #fff9db;
+      font-weight: normal;
+    }
+    .tile.unlocked {
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* Ventana emergente de la pregunta */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal {
+      background: #1e4d38;
+      border: 2px solid #d4af37;
+      border-radius: 16px;
+      padding: 22px 18px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal h3 {
+      margin-top: 0;
+      font-size: 17px;
+      color: #fff9db;
+      line-height: 1.4;
+    }
+    .opciones {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-opcion {
+      background: #fff9db;
+      color: #143627;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-opcion:hover:not(:disabled) {
+      background: #f3e6a2;
+    }
+    .btn-opcion:disabled {
+      background: #cccccc;
+      color: #666666;
+      cursor: not-allowed;
+    }
+    .btn-cerrar {
+      background: transparent;
+      color: #fff;
+      border: 1px solid #d4af37;
+      padding: 8px 16px;
+      border-radius: 8px;
+      margin-top: 14px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-cerrar:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .error-msg {
+      color: #ff8787;
+      font-size: 14px;
+      margin-top: 12px;
+      min-height: 20px;
+      font-weight: bold;
+    }
+    .delay-timer {
+      color: #ffb84d;
+      font-size: 15px;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+    .mensaje-final {
+      display: none;
+      background: #fff9db;
+      color: #143627;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-weight: bold;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🔒 Los Recuerdos de la Familia</h2>
+    <p class="subtitulo">Pulsa cada recuadro y responde correctamente para desvelar la foto y la pista.</p>
+
+    <div class="grid-container" id="grid">
+      <div class="tile" onclick="abrirPregunta(0)" id="tile-0">🔒<span>Parte 1</span></div>
+      <div class="tile" onclick="abrirPregunta(1)" id="tile-1">🔒<span>Parte 2</span></div>
+      <div class="tile" onclick="abrirPregunta(2)" id="tile-2">🔒<span>Parte 3</span></div>
+    </div>
+
+    <div class="mensaje-final" id="mensaje-final">
+      🎉 ¡Lo has conseguido! La foto se ha completado.<br>
+      Mira detrás del marco de esta misma foto, ¡ahí tienes tu próxima pista!
+    </div>
+  </div>
+
+  <!-- Ventana de la pregunta -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <h3 id="modal-pregunta"></h3>
+      <div class="opciones" id="modal-opciones"></div>
+      <div class="error-msg" id="modal-error"></div>
+      <div class="delay-timer" id="modal-delay"></div>
+      <button class="btn-cerrar" id="btn-cerrar" onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. CONFIGURA AQUÍ TU FOTO ---
+    const FOTO_SECRETA = "Pista2.jpeg"; // Nombre exacto de tu imagen
+
+    // --- 2. CONFIGURA AQUÍ LAS 3 PREGUNTAS ---
+    const PREGUNTAS = [
+      {
+        texto: "¿Cuál es el parque favorito de atracciones de tus nietos?",
+        opciones: ["Aqualandia", "Terra Mítica", "Mundomar", "Terra Natura"],
+        correcta: 1, // Terra Mítica
+        conDelay: true
+      },
+      {
+        texto: "En el viaje a Roma, ¿dónde os saltasteis una cola?",
+        opciones: ["Fontana di Trevi", "Coliseo", "Vaticano", "Panteón"],
+        correcta: 2, // Vaticano
+        conDelay: false
+      },
+      {
+        texto: "¿Cuál fue la primera mascota?",
+        opciones: ["Estroica", "Taxi", "Lia", "Troski"],
+        correcta: 3, // Troski
+        conDelay: false
+      }
+    ];
+
+    document.getElementById("grid").style.backgroundImage = `url('${FOTO_SECRETA}')`;
+
+    let tileActual = null;
+    let desbloqueados = 0;
+    let delayActivo = false;
+    let tiempoDelay = 0;
+    let intervaloDelay = null;
+
+    function abrirPregunta(indice) {
+      if (delayActivo) return; // No permitir abrir otra si hay penalización corriendo
+      tileActual = indice;
+      const p = PREGUNTAS[indice];
+      document.getElementById("modal-pregunta").innerText = p.texto;
+      document.getElementById("modal-error").innerText = "";
+      document.getElementById("modal-delay").innerText = "";
+      document.getElementById("btn-cerrar").disabled = false;
+
+      const contenedor = document.getElementById("modal-opciones");
+      contenedor.innerHTML = "";
+
+      p.opciones.forEach((opcion, i) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-opcion";
+        btn.innerText = opcion;
+        btn.onclick = () => comprobarRespuesta(i);
+        contenedor.appendChild(btn);
+      });
+
+      document.getElementById("modal-overlay").style.display = "flex";
+    }
+
+    function comprobarRespuesta(elegida) {
+      if (delayActivo) return;
+      const p = PREGUNTAS[tileActual];
+
+      if (elegida === p.correcta) {
+        const tile = document.getElementById(`tile-${tileActual}`);
+        tile.classList.add("unlocked");
+        cerrarModal();
+        desbloqueados++;
+        if (desbloqueados === 3) {
+          document.getElementById("mensaje-final").style.display = "block";
+        }
+      } else {
+        if (p.conDelay) {
+          aplicarDelay();
+        } else {
+          document.getElementById("modal-error").innerText = "❌ No es correcta. ¡Inténtalo de nuevo!";
+        }
+      }
+    }
+
+    function aplicarDelay() {
+      delayActivo = true;
+      tiempoDelay = 15;
+      document.getElementById("modal-error").innerText = "❌ ¡Incorrecto! Penalización de tiempo:";
+      document.getElementById("modal-delay").innerText = `Espera ${tiempoDelay} segundos...`;
+      document.getElementById("btn-cerrar").disabled = true;
+
+      const botones = document.querySelectorAll(".btn-opcion");
+      botones.forEach(btn => btn.disabled = true);
+
+      intervaloDelay = setInterval(() => {
+        tiempoDelay--;
+        if (tiempoDelay <= 0) {
+          clearInterval(intervaloDelay);
+          delayActivo = false;
+          document.getElementById("modal-error").innerText = "";
+          document.getElementById("modal-delay").innerText = "";
+          document.getElementById("btn-cerrar").disabled = false;
+          botones.forEach(btn => btn.disabled = false);
+        } else {
+          document.getElementById("modal-delay").innerText = `Espera ${tiempoDelay} segundos...`;
+        }
+      }, 1000);
+    }
+
+    function cerrarModal() {
+      if (delayActivo) return;
+      document.getElementById("modal-overlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

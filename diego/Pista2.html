@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pista Secreta</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #143627;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #1e4d38;
+      padding: 28px 22px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 360px;
+      width: 100%;
+      border: 2px solid #d4af37;
+      box-sizing: border-box;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 21px;
+    }
+    .subtitulo {
+      font-size: 15px;
+      color: #fff9db;
+      margin-top: 0;
+      margin-bottom: 16px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+    .alexa-box {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px dashed #d4af37;
+      color: #fff9db;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+    input {
+      font-size: 22px;
+      letter-spacing: 4px;
+      text-align: center;
+      text-transform: uppercase;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #d4af37;
+      margin-bottom: 14px;
+    }
+    button {
+      background-color: #c92a2a;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-secundario {
+      background: transparent;
+      border: 1px solid #d4af37;
+      color: #fff9db;
+      font-size: 13px;
+      padding: 8px 12px;
+      margin-top: 16px;
+      font-weight: normal;
+    }
+    .caja-pregunta {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    .caja-pregunta input {
+      font-size: 15px;
+      letter-spacing: 0;
+      text-transform: none;
+      padding: 8px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+    .pista-extra {
+      background: #fff9db;
+      color: #143627;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .pista {
+      background: #fff9db;
+      color: #143627;
+      padding: 20px 16px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.6;
+      font-style: italic;
+      font-weight: 500;
+    }
+    .oculto { display: none; }
+    .error { color: #ff8787; margin-top: 10px; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div id="pantalla-bloqueo">
+      <h2>🔒 Clave de Luz</h2>
+      <p class="subtitulo">
+        Un regalo de papel que brilla en el árbol te va a ayudar,<br>
+        cuatro letras tendrás que encontrar.<br>
+        Fíjate bien en cómo empieza cada color,<br>
+        y dile a Alexa la frase para ver el resplandor.
+      </p>
+      <div class="alexa-box">
+        🗣️ Di: <strong>"Alexa, pista de Diego"</strong>
+      </div>
+
+      <input type="text" id="codigo" maxlength="4" placeholder="____" autocomplete="off">
+      <button onclick="comprobar()">Desbloquear</button>
+      <p id="error" class="error oculto">❌ Palabra incorrecta. ¡Fíjate bien en los colores!</p>
+
+      <!-- Botón y mini-reto para la pista extra -->
+      <button class="btn-secundario" onclick="mostrarPregunta()">💡 ¿Necesitas una pista?</button>
+
+      <div id="bloque-pregunta" class="caja-pregunta oculto">
+        <div><strong>Responde para ver la pista:</strong><br>¿En qué año nació Trueno?</div>
+        <input type="text" id="respuesta-pista" placeholder="Escribe el año..." inputmode="numeric">
+        <button onclick="comprobarPista()" style="padding: 8px; font-size: 14px;">Comprobar</button>
+        <p id="error-pista" class="error oculto">❌ Ese no es, ¡inténtalo de nuevo!</p>
+      </div>
+
+      <div id="texto-pista-extra" class="pista-extra oculto">
+        💡 <strong>Pista:</strong> Quédate solo con la inicial de cada color.
+      </div>
+    </div>
+
+    <div id="pantalla-pista" class="oculto">
+      <h2>🎁 Siguiente Pista</h2>
+      <div class="pista">
+        ¡Por fin has acertado y te toca avanzar!<br>
+        Tu premio no es viejo, lo acabas de estrenar.<br>
+        Ve a buscarlo y ten cuidado al jugar…<br>
+        ¡que si te enfadas no te lo vayas a cargar!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLAVE_CORRECTA = "rana";
+    const RESPUESTA_PISTA = "2022";
+
+    function comprobar() {
+      const introducido = document.getElementById("codigo").value.trim().toLowerCase();
+      if (introducido === CLAVE_CORRECTA) {
+        document.getElementById("pantalla-bloqueo").classList.add("oculto");
+        document.getElementById("pantalla-pista").classList.remove("oculto");
+      } else {
+        document.getElementById("error").classList.remove("oculto");
+        document.getElementById("codigo").value = "";
+      }
+    }
+
+    function mostrarPregunta() {
+      document.getElementById("bloque-pregunta").classList.toggle("oculto");
+    }
+
+    function comprobarPista() {
+      const resp = document.getElementById("respuesta-pista").value.trim();
+      if (resp === RESPUESTA_PISTA) {
+        document.getElementById("bloque-pregunta").classList.add("oculto");
+        document.getElementById("texto-pista-extra").classList.remove("oculto");
+      } else {
+        document.getElementById("error-pista").classList.remove("oculto");
+        document.getElementById("respuesta-pista").value = "";
+      }
+    }
+
+    document.getElementById("codigo").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") comprobar();
+    });
+    document.getElementById("respuesta-pista").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") comprobarPista();
+    });
+  </script>
+
+</body>
+</html>

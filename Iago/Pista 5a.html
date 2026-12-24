@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pista Secreta</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #143627;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #1e4d38;
+      padding: 28px 22px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-width: 360px;
+      width: 100%;
+      border: 2px solid #d4af37;
+      box-sizing: border-box;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 21px;
+    }
+    .temporizador-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid #d4af37;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+    .contador {
+      font-family: monospace;
+      font-size: 30px;
+      font-weight: bold;
+      color: #fff9db;
+      letter-spacing: 3px;
+    }
+    .contador.urgente {
+      color: #ff6b6b;
+      animation: latido 1s infinite;
+    }
+    @keyframes latido {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .aviso-tiempo {
+      font-size: 12px;
+      color: #d4af37;
+      margin-top: 4px;
+    }
+    .subtitulo {
+      font-size: 15px;
+      color: #fff9db;
+      margin-top: 0;
+      margin-bottom: 16px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+    .cifrado-box {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px dashed #d4af37;
+      color: #fff9db;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      margin-bottom: 18px;
+    }
+    input {
+      font-size: 20px;
+      letter-spacing: 2px;
+      text-align: center;
+      text-transform: uppercase;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #d4af37;
+      margin-bottom: 14px;
+    }
+    button {
+      background-color: #c92a2a;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .pista {
+      background: #fff9db;
+      color: #143627;
+      padding: 20px 16px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.6;
+      font-style: italic;
+      font-weight: 500;
+    }
+    .pista-penalizacion {
+      background: #ffe3e3;
+      color: #5c1313;
+      border: 2px solid #c92a2a;
+      padding: 20px 16px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.6;
+      font-style: italic;
+      font-weight: 500;
+    }
+    .oculto { display: none; }
+    .error { color: #ff8787; margin-top: 10px; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div id="pantalla-bloqueo">
+      <h2>🔒 Clave entre Páginas</h2>
+
+      <div class="temporizador-box">
+        <div id="contador" class="contador">02:00</div>
+        <div class="aviso-tiempo">⏳ Si llega a 0, se añadirá 1 pista más al recorrido</div>
+      </div>
+
+      <p class="subtitulo">
+        Un antiguo cifrado de libro es tu llave esta vez,<br>
+        y en el salón descansa el que debes leer.<br>
+        Allí donde comienza la magia del niño que sobrevivió,<br>
+        en la lengua original en que la historia nació.<br>
+        Esa palabra secreta abrirá tu destino:
+      </p>
+
+      <div class="cifrado-box">
+        38 - 27 - 6
+      </div>
+
+      <input type="text" id="codigo" placeholder="Escribe la palabra..." autocomplete="off">
+      <button onclick="comprobar()">Desbloquear</button>
+      <p id="error" class="error oculto">❌ Esa no es la palabra. ¡Vuelve a buscar bien en el libro!</p>
+    </div>
+
+    <!-- Pantalla si acierta a tiempo -->
+    <div id="pantalla-pista" class="oculto">
+      <h2>🎁 Siguiente Pista</h2>
+      <div class="pista">
+        Después de tanta búsqueda seguro que tienes sed…<br>
+        ve al mismo rincón de siempre donde vas a beber.<br>
+        Abre bien los ojos junto al agua:<br>
+        ¡tu siguiente pista allí te espera!
+      </div>
+    </div>
+
+    <!-- Pantalla si se acaba el tiempo -->
+    <div id="pantalla-tiempo-agotado" class="oculto">
+      <h2>⏳ ¡Tiempo agotado!</h2>
+      <div class="pista-penalizacion">
+        Como penalización, el camino se alarga un poco.<br>
+        Ve allí donde duerme el verano y se guarda lo que te seca al salir del agua:<br>
+        entre telas pensadas para el sol y la piscina,<br>
+        ¡encuentra la pista extra antes de seguir!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLAVE_CORRECTA = "petunia";
+    let tiempoRestante = 5 * 60; // 5 minutos en segundos
+    const elementoContador = document.getElementById("contador");
+
+    const intervalo = setInterval(function() {
+      tiempoRestante--;
+
+      const minutos = Math.floor(tiempoRestante / 60);
+      const segundos = tiempoRestante % 60;
+
+      elementoContador.textContent =
+        String(minutos).padStart(2, "0") + ":" + String(segundos).padStart(2, "0");
+
+      if (tiempoRestante <= 60) {
+        elementoContador.classList.add("urgente");
+      }
+
+      if (tiempoRestante <= 0) {
+        clearInterval(intervalo);
+        document.getElementById("pantalla-bloqueo").classList.add("oculto");
+        document.getElementById("pantalla-tiempo-agotado").classList.remove("oculto");
+      }
+    }, 1000);
+
+    function comprobar() {
+      const introducido = document.getElementById("codigo").value.trim().toLowerCase();
+      if (introducido === CLAVE_CORRECTA) {
+        clearInterval(intervalo); // Detiene el contador al acertar
+        document.getElementById("pantalla-bloqueo").classList.add("oculto");
+        document.getElementById("pantalla-pista").classList.remove("oculto");
+      } else {
+        document.getElementById("error").classList.remove("oculto");
+        document.getElementById("codigo").value = "";
+      }
+    }
+
+    document.getElementById("codigo").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") comprobar();
+    });
+  </script>
+
+</body>
+</html>
