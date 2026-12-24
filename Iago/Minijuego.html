@@ -102,7 +102,7 @@
 
   <div class="card">
     <h2>⛷️ Reto Slalom</h2>
-    <div class="marcador">Banderillas: <span id="puntos">0</span> / 30</div>
+    <div class="marcador">Banderillas: <span id="puntos">0</span> / 40</div>
 
     <div class="canvas-contenedor">
       <canvas id="juego" width="320" height="420"></canvas>
@@ -126,7 +126,7 @@
       const estadoEl = document.getElementById("mensaje-estado");
       const btnEmpezar = document.getElementById("btn-empezar");
 
-      const META = 30;
+      const META = 40;
       let jugando = false;
       let puntos = 0;
       let velocidad = 4.8;
@@ -314,7 +314,7 @@
               }
             } else {
               dibujar();
-              terminar("🚩 ¡Te has saltado una banderilla!<br>Vuelve a intentarlo para llegar a 30.");
+              terminar("🚩 ¡Te has saltado una banderilla!<br>Vuelve a intentarlo para llegar a 40.");
               return;
             }
           }
