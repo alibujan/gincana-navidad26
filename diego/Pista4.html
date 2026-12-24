@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pista Secreta - Tron</title>
+  <title>Pista Secreta - Cars</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -80,26 +80,24 @@
       line-height: 1.5;
       font-weight: bold;
     }
-    input {
-      font-size: 18px;
-      text-align: center;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      border-radius: 8px;
-      border: 2px solid #d4af37;
-      margin-bottom: 12px;
+    .opciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    button {
-      background-color: #c92a2a;
-      color: white;
-      border: none;
-      padding: 12px 24px;
-      font-size: 16px;
+    .btn-opcion {
+      background-color: #fff9db;
+      color: #143627;
+      border: 2px solid #d4af37;
+      padding: 12px;
+      font-size: 18px;
       font-weight: bold;
       border-radius: 8px;
       cursor: pointer;
       width: 100%;
+    }
+    .btn-opcion:hover {
+      background-color: #f3e6a2;
     }
     .pista {
       background: #fff9db;
@@ -147,11 +145,16 @@
         </video>
       </div>
 
-      <p class="pregunta">¿Qué grupo musical se encarga de la banda sonora?</p>
+      <p class="pregunta">¿Cuál es el número de Rayo McQueen?</p>
 
-      <input type="text" id="codigo" placeholder="Escribe el grupo..." autocomplete="off">
-      <button onclick="comprobar()">Desbloquear</button>
-      <p id="error" class="error oculto">❌ Ese no es el grupo. ¡Inténtalo de nuevo!</p>
+      <div class="opciones">
+        <button class="btn-opcion" onclick="comprobar('43')">43</button>
+        <button class="btn-opcion" onclick="comprobar('86')">86</button>
+        <button class="btn-opcion" onclick="comprobar('95')">95</button>
+        <button class="btn-opcion" onclick="comprobar('51')">36</button>
+      </div>
+
+      <p id="error" class="error oculto">❌ Ese no es el número. ¡Inténtalo de nuevo!</p>
     </div>
 
     <!-- Pantalla si acierta a tiempo -->
@@ -176,7 +179,7 @@
   </div>
 
   <script>
-    const CLAVE_CORRECTA = "daft punk";
+    const CLAVE_CORRECTA = "95";
     let tiempoRestante = 60; // 1 minuto en segundos
     const elementoContador = document.getElementById("contador");
 
@@ -200,21 +203,15 @@
       }
     }, 1000);
 
-    function comprobar() {
-      const introducido = document.getElementById("codigo").value.trim().toLowerCase().replace(/\s+/g, " ");
-      if (introducido === CLAVE_CORRECTA) {
+    function comprobar(elegida) {
+      if (elegida === CLAVE_CORRECTA) {
         clearInterval(intervalo);
         document.getElementById("pantalla-bloqueo").classList.add("oculto");
         document.getElementById("pantalla-pista").classList.remove("oculto");
       } else {
         document.getElementById("error").classList.remove("oculto");
-        document.getElementById("codigo").value = "";
       }
     }
-
-    document.getElementById("codigo").addEventListener("keypress", function(e) {
-      if (e.key === "Enter") comprobar();
-    });
   </script>
 
 </body>
