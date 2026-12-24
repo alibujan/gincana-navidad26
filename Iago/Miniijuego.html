@@ -215,8 +215,10 @@
       }
 
       function dibujarArbol(x, y) {
+        // Tronco
         ctx.fillStyle = "#5c3d2e";
         ctx.fillRect(x - 3, y - 6, 6, 10);
+        // Copa
         ctx.fillStyle = "#2b6e44";
         ctx.beginPath();
         ctx.moveTo(x, y - 30);
@@ -227,6 +229,7 @@
       }
 
       function dibujarEsquiador(x, y) {
+        // Esquís
         ctx.strokeStyle = "#1c3d5a";
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -236,9 +239,11 @@
         ctx.lineTo(x + 6, y + 12);
         ctx.stroke();
 
+        // Cuerpo (chaqueta roja)
         ctx.fillStyle = "#c92a2a";
         ctx.fillRect(x - 7, y - 4, 14, 12);
 
+        // Cabeza / casco
         ctx.fillStyle = "#d4af37";
         ctx.beginPath();
         ctx.arc(x, y - 9, 6, 0, Math.PI * 2);
